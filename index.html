@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.supabase.co; connect-src 'self' https://*.supabase.co https://nominatim.openstreetmap.org; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co https://nominatim.openstreetmap.org; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>מניקות – מפת חדרי ההנקה של ישראל</title>
   <meta name="description" content="מניקות – מפת חדרי ההנקה של ישראל. מצאו חדר או פינת הנקה קרובים: שידת החתלה, פרטיות, נגישות ועוד.">
-  <meta name="theme-color" content="#FFFDFA">
+  <meta name="theme-color" content="#FCE4EE">
 
   <!-- SITE_URL:START – generated from js/config.js by scripts/apply_site_url.py; do not edit by hand -->
   <link rel="canonical" href="https://menikot.netlify.app/">
@@ -43,9 +43,6 @@
       <h1 class="site-name">מניקות</h1>
       <p class="tagline">מפת חדרי ההנקה של ישראל</p>
     </div>
-    <button type="button" id="open-add" class="add-btn">
-      <span aria-hidden="true">＋</span> הוספת מקום
-    </button>
   </header>
 
   <div id="notice" class="notice" role="status" hidden></div>
@@ -86,13 +83,13 @@
 
   <nav class="bottom-bar" aria-label="תצוגה">
     <button type="button" id="view-map" class="bar-btn" aria-pressed="true">
-      <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg> מפה
+      <span aria-hidden="true">🗺️</span> מפה
     </button>
     <button type="button" id="view-list" class="bar-btn" aria-pressed="false">
-      <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg> רשימה
+      <span aria-hidden="true">☰</span> רשימה
     </button>
     <button type="button" id="near-me" class="bar-btn bar-btn-primary">
-      <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg> קרוב אליי
+      <span aria-hidden="true">📍</span> קרוב אליי
     </button>
   </nav>
 
@@ -101,187 +98,13 @@
       <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
       <h2 id="place-title" class="place-title"></h2>
       <p id="place-sample" class="sample-tag" hidden>מקום בדוי – נתוני דוגמה לבדיקה בלבד</p>
-      <p id="place-rating" class="hearts" hidden></p>
-      <div id="place-photos" class="photos" hidden></div>
       <dl id="place-fields" class="fields"></dl>
       <h3 class="amenities-title">מאפיינים</h3>
       <ul id="place-amenities" class="amenities"></ul>
-      <div id="place-comments" class="comments" hidden></div>
-      <div id="been-here" class="been-here" hidden>
-        <button type="button" id="btn-been-here" class="btn btn-been">
-          הייתי כאן היום
-        </button>
-        <button type="button" id="btn-report" class="btn btn-been">דירוג / משהו השתנה</button>
-        <p id="been-here-msg" class="been-here-msg" role="status"></p>
-      </div>
       <div class="nav-buttons">
         <a id="btn-waze" class="btn btn-primary" target="_blank" rel="noopener noreferrer">ניווט ב-Waze</a>
         <a id="btn-gmaps" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">פתיחה ב-Google Maps</a>
       </div>
-    </div>
-  </dialog>
-
-  <dialog id="add-dialog" class="sheet" aria-labelledby="add-title">
-    <div class="sheet-inner">
-      <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
-      <h2 id="add-title" class="place-title">הוספת חדר הנקה</h2>
-      <p class="form-intro">תודה שאתן עוזרות לאמהות אחרות! מקומות חדשים מופיעים במפה אחרי בדיקה קצרה.</p>
-
-      <form id="add-form" class="add-form" novalidate>
-        <div class="f-row">
-          <label for="f-name">שם המקום <span class="req">*</span></label>
-          <input id="f-name" name="name" type="text" maxlength="120" required autocomplete="off"
-                 placeholder="למשל: קניון חולון">
-        </div>
-
-        <div class="f-row">
-          <label for="f-address">כתובת <span class="req">*</span></label>
-          <div class="addr-line">
-            <input id="f-address" name="address" type="text" maxlength="200" required autocomplete="off"
-                   placeholder="רחוב, מספר ועיר">
-            <button type="button" id="f-find" class="btn btn-secondary btn-small">איתור במפה</button>
-          </div>
-          <button type="button" id="f-here" class="link-btn">אני נמצאת שם עכשיו</button>
-          <div id="f-map" class="mini-map" dir="ltr" hidden></div>
-          <p id="f-map-hint" class="hint" hidden>אפשר לגרור את הסיכה או ללחוץ על המפה כדי לדייק את המיקום.</p>
-        </div>
-
-        <div class="f-row">
-          <label for="f-floor">קומה / איך מגיעים <span class="opt">(לא חובה)</span></label>
-          <input id="f-floor" name="floor_directions" type="text" maxlength="300" autocomplete="off"
-                 placeholder="למשל: קומה 2, ליד השירותים">
-        </div>
-
-        <fieldset class="f-row">
-          <legend>אפשר לנעול את הדלת?</legend>
-          <div class="seg">
-            <label><input type="radio" name="has_lock" value="true"><span>כן</span></label>
-            <label><input type="radio" name="has_lock" value="false"><span>לא</span></label>
-            <label><input type="radio" name="has_lock" value="" checked><span>לא יודעת</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="f-row">
-          <legend>צריך מפתח או אישור כדי להיכנס?</legend>
-          <div class="seg">
-            <label><input type="radio" name="needs_key" value="true"><span>כן</span></label>
-            <label><input type="radio" name="needs_key" value="false"><span>לא</span></label>
-            <label><input type="radio" name="needs_key" value="" checked><span>לא יודעת</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="f-row">
-          <legend>על מה יושבים?</legend>
-          <div class="seg">
-            <label><input type="radio" name="seating_type" value="couch"><span>ספה</span></label>
-            <label><input type="radio" name="seating_type" value="armchair"><span>כורסה</span></label>
-            <label><input type="radio" name="seating_type" value="chair"><span>כיסא</span></label>
-            <label><input type="radio" name="seating_type" value="none"><span>אין</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="f-row">
-          <legend>כמה נקי?</legend>
-          <div class="seg">
-            <label><input type="radio" name="cleanliness" value="3"><span>נקי</span></label>
-            <label><input type="radio" name="cleanliness" value="2"><span>ככה ככה</span></label>
-            <label><input type="radio" name="cleanliness" value="1"><span>לא נקי</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="f-row">
-          <legend>מה עוד יש שם? <span class="opt">(סמנו מה שיש)</span></legend>
-          <div class="checks">
-            <label class="check"><input type="checkbox" name="changing_table"> שידת החתלה</label>
-            <label class="check"><input type="checkbox" name="sink"> כיור</label>
-            <label class="check"><input type="checkbox" name="private_space"> חדר / תא פרטי</label>
-            <label class="check"><input type="checkbox" name="accessible"> נגיש</label>
-          </div>
-        </fieldset>
-
-        <fieldset class="f-row">
-          <legend>הדירוג שלך</legend>
-          <div class="heart-rate" role="radiogroup">
-            <input type="radio" id="r5" name="rating" value="5"><label for="r5" title="מושלם">♥<span class="visually-hidden">5 לבבות – מושלם</span></label>
-            <input type="radio" id="r4" name="rating" value="4"><label for="r4" title="טוב מאוד">♥<span class="visually-hidden">4 לבבות – טוב מאוד</span></label>
-            <input type="radio" id="r3" name="rating" value="3"><label for="r3" title="בסדר">♥<span class="visually-hidden">3 לבבות – בסדר</span></label>
-            <input type="radio" id="r2" name="rating" value="2"><label for="r2" title="לא משהו">♥<span class="visually-hidden">2 לבבות – לא משהו</span></label>
-            <input type="radio" id="r1" name="rating" value="1"><label for="r1" title="גרוע">♥<span class="visually-hidden">לב אחד – גרוע</span></label>
-          </div>
-          <p id="rating-word" class="hint" aria-hidden="true"></p>
-        </fieldset>
-
-        <div class="f-row">
-          <label for="f-experience">איך הייתה החוויה? <span class="opt">(לא חובה)</span></label>
-          <textarea id="f-experience" name="experience" maxlength="1000" rows="3"
-                    placeholder="היה נעים? שקט? הרגשת בנוח?"></textarea>
-        </div>
-
-        <div class="f-row">
-          <label for="f-notes">הסבר <span class="opt">(לא חובה)</span></label>
-          <textarea id="f-notes" name="notes" maxlength="1000" rows="3"
-                    placeholder="מה כדאי לדעת? איך החדר, שעות, טיפים…"></textarea>
-        </div>
-
-        <div class="f-row">
-          <label for="f-photos">תמונות <span class="opt">(עד 4, לא חובה)</span></label>
-          <input id="f-photos" type="file" accept="image/*" multiple class="file-input">
-          <label for="f-photos" class="btn btn-secondary btn-small file-btn">הוספת תמונות</label>
-          <p class="hint">בלי אנשים בתמונה, בבקשה. מידע המיקום מוסר מהתמונה אוטומטית.</p>
-          <div id="f-previews" class="previews"></div>
-        </div>
-
-        <!-- spam trap: real people never see or fill this -->
-        <div class="hp" aria-hidden="true">
-          <label for="f-website">Website</label>
-          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-
-        <p id="f-error" class="form-error" role="alert" hidden></p>
-        <button type="submit" id="f-submit" class="btn btn-primary">שליחה</button>
-      </form>
-
-      <div id="add-done" class="add-done" hidden>
-        <p class="done-big" aria-hidden="true">♥</p>
-        <p><strong>תודה רבה!</strong> המקום נשלח ויופיע במפה אחרי בדיקה.</p>
-        <button type="button" class="btn btn-secondary" data-close>סגירה</button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="report-dialog" class="sheet" aria-labelledby="report-title">
-    <div class="sheet-inner">
-      <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
-      <h2 id="report-title" class="place-title">דירוג ועדכון</h2>
-      <p id="rp-place" class="form-intro"></p>
-      <form id="report-form" class="add-form" novalidate>
-        <fieldset class="f-row">
-          <legend>הדירוג שלך</legend>
-          <div class="heart-rate" role="radiogroup">
-            <input type="radio" id="rp-r5" name="rating" value="5"><label for="rp-r5" title="מושלם">♥<span class="visually-hidden">5 לבבות – מושלם</span></label>
-            <input type="radio" id="rp-r4" name="rating" value="4"><label for="rp-r4" title="טוב מאוד">♥<span class="visually-hidden">4 לבבות – טוב מאוד</span></label>
-            <input type="radio" id="rp-r3" name="rating" value="3"><label for="rp-r3" title="בסדר">♥<span class="visually-hidden">3 לבבות – בסדר</span></label>
-            <input type="radio" id="rp-r2" name="rating" value="2"><label for="rp-r2" title="לא משהו">♥<span class="visually-hidden">2 לבבות – לא משהו</span></label>
-            <input type="radio" id="rp-r1" name="rating" value="1"><label for="rp-r1" title="גרוע">♥<span class="visually-hidden">לב אחד – גרוע</span></label>
-          </div>
-        </fieldset>
-        <details id="rp-changes" class="rp-changes">
-          <summary>משהו השתנה? עדכון פרטים</summary>
-          <div id="rp-change-list" class="rp-change-list"></div>
-        </details>
-        <div class="f-row">
-          <label for="rp-comment">איך הייתה החוויה? <span class="opt">(לא חובה)</span></label>
-          <textarea id="rp-comment" maxlength="1000" rows="3"
-                    placeholder="איך היה, מה השתנה, האם החדר עבר או נסגר…"></textarea>
-          <p class="hint">הטקסט יופיע באתר אחרי בדיקה קצרה.</p>
-        </div>
-        <div class="hp" aria-hidden="true">
-          <label for="rp-website">Website</label>
-          <input id="rp-website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-        <p id="rp-error" class="form-error" role="alert" hidden></p>
-        <button type="submit" id="rp-submit" class="btn btn-primary">שמירה</button>
-      </form>
     </div>
   </dialog>
 
@@ -292,8 +115,6 @@
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="js/util.js"></script>
   <script src="js/db.js"></script>
-  <script src="js/report.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/addplace.js"></script>
 </body>
 </html>
