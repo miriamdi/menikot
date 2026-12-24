@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.supabase.co; connect-src 'self' https://*.supabase.co https://nominatim.openstreetmap.org; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex">
+  <title>ניהול – מניקות</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+  <main class="admin">
+    <header class="admin-head">
+      <h1>ניהול מקומות</h1>
+      <a href="./">לאתר</a>
+      <button type="button" id="logout" class="link-btn" hidden>התנתקות</button>
+    </header>
+    <p id="msg" class="notice" role="status" hidden></p>
+
+    <form id="login" class="add-form" hidden>
+      <div class="f-row">
+        <label for="email">אימייל</label>
+        <input id="email" type="email" dir="ltr" autocomplete="email" required>
+      </div>
+      <button type="submit" class="btn btn-primary">שלחו לי קישור כניסה</button>
+    </form>
+
+    <div id="panel" hidden>
+      <div class="filters" role="group" aria-label="תצוגה">
+        <button type="button" class="chip" data-tab="pending" aria-pressed="true">ממתינים</button>
+        <button type="button" class="chip" data-tab="comments" aria-pressed="false">תגובות</button>
+        <button type="button" class="chip" data-tab="approved" aria-pressed="false">באתר</button>
+      </div>
+      <div id="items"></div>
+    </div>
+  </main>
+  <noscript><p class="notice">צריך להפעיל JavaScript בדפדפן.</p></noscript>
+
+  <script src="js/config.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

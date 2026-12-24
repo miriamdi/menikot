@@ -1,0 +1,19 @@
+/* admin.html only */
+.admin-body { display: block; height: auto; min-height: 100dvh; }
+.admin { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+.admin-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.admin-head h1 { margin: 0; margin-inline-end: auto; font-size: 1.5rem; }
+.admin input[type="email"], .admin input[type="number"], .admin select {
+  width: 100%; min-height: var(--tap); padding: 10px 14px; font: inherit; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.admin-item { margin: 14px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.admin-item > summary { padding: 14px 16px; font-weight: 600; cursor: pointer; }
+.admin-item > .add-form, .admin-item > .admin-pad { padding: 4px 16px 16px; }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-actions .btn { flex: 1 1 auto; }
+.btn-danger { background: transparent; color: #7A2A1E; border-color: #7A2A1E; }
+.admin .btn:disabled { opacity: .55; cursor: default; }
+.admin .filters { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
+.admin .notice { margin-inline: 0; }
