@@ -115,13 +115,12 @@ body {
 .map-panel, .list-panel { flex: 1; min-height: 0; }
 .map-panel { position: relative; }
 #map { position: absolute; inset: 0; background: var(--accent-soft); }
-.list-panel { overflow-y: auto; padding: 4px 12px calc(var(--bar-h) + 16px); }
+.list-panel { overflow-y: auto; padding: 4px 12px 16px; }
 .list-panel:focus { outline: none; }
 
 /* mobile: one view at a time */
 .layout[data-view="map"] .list-panel { display: none; }
 .layout[data-view="list"] .map-panel { display: none; }
-.map-panel { margin-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
 
 /* ---------- list ---------- */
 .place-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -136,6 +135,17 @@ body {
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tag { font-size: .82rem; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
 .list-empty { text-align: center; color: var(--muted); padding: 24px 8px; }
+
+/* ---------- credit footer ---------- */
+.site-credit {
+  flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px;
+  padding: 6px 12px; font-size: .8rem; text-align: center; color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); /* clear the fixed bottom bar */
+}
+.site-credit a { color: inherit; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+.site-credit a:hover { color: var(--primary); }
+.site-credit-heart { color: var(--primary); }
 
 /* ---------- bottom bar (thumb zone) ---------- */
 .bottom-bar {
@@ -199,10 +209,10 @@ body {
 /* ---------- desktop: list + map side by side ---------- */
 @media (min-width: 900px) {
   .layout[data-view] .list-panel, .layout[data-view] .map-panel { display: block; }
-  .list-panel { flex: 0 0 400px; padding-bottom: 16px; border-inline-end: 1px solid var(--border); }
-  .map-panel { margin-bottom: 0; }
+  .list-panel { flex: 0 0 400px; border-inline-end: 1px solid var(--border); }
+  .site-credit { margin-bottom: 0; }
   /* only "near me" remains, floating over the map's bottom-left corner */
-  .bottom-bar { display: block; inset-inline-start: auto; inset-inline-end: 24px; bottom: 28px; padding: 0; border: 0; background: transparent; }
+  .bottom-bar { display: block; inset-inline-start: auto; inset-inline-end: 24px; bottom: 64px; padding: 0; border: 0; background: transparent; }
   .bottom-bar #view-map, .bottom-bar #view-list { display: none; }
   .bottom-bar .bar-btn-primary { padding: 0 24px; box-shadow: var(--shadow); }
   .sheet { margin: auto; max-width: 520px; border-radius: 24px; }
@@ -233,6 +243,15 @@ body {
 .btn-been:disabled { opacity: .6; cursor: default; }
 .been-here-msg { margin: 8px 0 0; font-size: .92rem; color: var(--text); min-height: 1.2em; }
 .been-here-msg:empty { display: none; }
+
+.btn-been + .btn-been { margin-top: 8px; }
+
+/* ---------- visitor comments, rate / change form ---------- */
+.comment { padding: 10px 0; border-top: 1px solid var(--border); }
+.comment p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.rp-changes { border: 1px solid var(--border); border-radius: var(--radius); padding: 0 14px; }
+.rp-changes summary { min-height: var(--tap); padding: 12px 0; font-weight: 700; cursor: pointer; color: var(--accent-text); }
+.rp-change-list { display: grid; gap: 16px; padding-bottom: 14px; }
 
 /* ---------- add-place form ---------- */
 .form-intro { margin: 0 0 14px; color: var(--muted); }

@@ -77,6 +77,13 @@
     </section>
   </main>
 
+  <footer class="site-credit" dir="ltr" lang="en">
+    <span>by <a href="https://www.linkedin.com/in/miriam-dissen/" target="_blank" rel="noopener noreferrer">Miriam Dissen</a>
+      <span class="site-credit-heart" aria-hidden="true">♥</span> ·
+      <a href="https://github.com/miriamdi/menikot" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+    <span class="site-credit-note">Open source. You are welcome to use it and contribute.</span>
+  </footer>
+
   <nav class="bottom-bar" aria-label="תצוגה">
     <button type="button" id="view-map" class="bar-btn" aria-pressed="true">
       <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg> מפה
@@ -99,10 +106,12 @@
       <dl id="place-fields" class="fields"></dl>
       <h3 class="amenities-title">מאפיינים</h3>
       <ul id="place-amenities" class="amenities"></ul>
+      <div id="place-comments" class="comments" hidden></div>
       <div id="been-here" class="been-here" hidden>
         <button type="button" id="btn-been-here" class="btn btn-been">
           הייתי כאן היום
         </button>
+        <button type="button" id="btn-report" class="btn btn-been">דירוג / משהו השתנה</button>
         <p id="been-here-msg" class="been-here-msg" role="status"></p>
       </div>
       <div class="nav-buttons">
@@ -150,7 +159,15 @@
             <label><input type="radio" name="has_lock" value="false"><span>לא</span></label>
             <label><input type="radio" name="has_lock" value="" checked><span>לא יודעת</span></label>
           </div>
-          <label class="check"><input type="checkbox" name="needs_key"> צריך לבקש מפתח או אישור (למשל במודיעין)</label>
+        </fieldset>
+
+        <fieldset class="f-row">
+          <legend>צריך מפתח או אישור כדי להיכנס?</legend>
+          <div class="seg">
+            <label><input type="radio" name="needs_key" value="true"><span>כן</span></label>
+            <label><input type="radio" name="needs_key" value="false"><span>לא</span></label>
+            <label><input type="radio" name="needs_key" value="" checked><span>לא יודעת</span></label>
+          </div>
         </fieldset>
 
         <fieldset class="f-row">
@@ -195,6 +212,12 @@
         </fieldset>
 
         <div class="f-row">
+          <label for="f-experience">איך הייתה החוויה? <span class="opt">(לא חובה)</span></label>
+          <textarea id="f-experience" name="experience" maxlength="1000" rows="3"
+                    placeholder="היה נעים? שקט? הרגשת בנוח?"></textarea>
+        </div>
+
+        <div class="f-row">
           <label for="f-notes">הסבר <span class="opt">(לא חובה)</span></label>
           <textarea id="f-notes" name="notes" maxlength="1000" rows="3"
                     placeholder="מה כדאי לדעת? איך החדר, שעות, טיפים…"></textarea>
@@ -226,6 +249,42 @@
     </div>
   </dialog>
 
+  <dialog id="report-dialog" class="sheet" aria-labelledby="report-title">
+    <div class="sheet-inner">
+      <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
+      <h2 id="report-title" class="place-title">דירוג ועדכון</h2>
+      <p id="rp-place" class="form-intro"></p>
+      <form id="report-form" class="add-form" novalidate>
+        <fieldset class="f-row">
+          <legend>הדירוג שלך</legend>
+          <div class="heart-rate" role="radiogroup">
+            <input type="radio" id="rp-r5" name="rating" value="5"><label for="rp-r5" title="מושלם">♥<span class="visually-hidden">5 לבבות – מושלם</span></label>
+            <input type="radio" id="rp-r4" name="rating" value="4"><label for="rp-r4" title="טוב מאוד">♥<span class="visually-hidden">4 לבבות – טוב מאוד</span></label>
+            <input type="radio" id="rp-r3" name="rating" value="3"><label for="rp-r3" title="בסדר">♥<span class="visually-hidden">3 לבבות – בסדר</span></label>
+            <input type="radio" id="rp-r2" name="rating" value="2"><label for="rp-r2" title="לא משהו">♥<span class="visually-hidden">2 לבבות – לא משהו</span></label>
+            <input type="radio" id="rp-r1" name="rating" value="1"><label for="rp-r1" title="גרוע">♥<span class="visually-hidden">לב אחד – גרוע</span></label>
+          </div>
+        </fieldset>
+        <details id="rp-changes" class="rp-changes">
+          <summary>משהו השתנה? עדכון פרטים</summary>
+          <div id="rp-change-list" class="rp-change-list"></div>
+        </details>
+        <div class="f-row">
+          <label for="rp-comment">איך הייתה החוויה? <span class="opt">(לא חובה)</span></label>
+          <textarea id="rp-comment" maxlength="1000" rows="3"
+                    placeholder="איך היה, מה השתנה, האם החדר עבר או נסגר…"></textarea>
+          <p class="hint">הטקסט יופיע באתר אחרי בדיקה קצרה.</p>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="rp-website">Website</label>
+          <input id="rp-website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <p id="rp-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="rp-submit" class="btn btn-primary">שמירה</button>
+      </form>
+    </div>
+  </dialog>
+
   <noscript><p class="notice">כדי להשתמש במפה צריך להפעיל JavaScript בדפדפן.</p></noscript>
 
   <script src="js/config.js"></script>
@@ -233,6 +292,7 @@
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="js/util.js"></script>
   <script src="js/db.js"></script>
+  <script src="js/report.js"></script>
   <script src="js/app.js"></script>
   <script src="js/addplace.js"></script>
 </body>

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, triState, isValidCoord,
-          SEATING, CLEAN, hearts } = window.M;
+          SEATING, CLEAN, hearts, ratingOf } = window.M;
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   const ISRAEL_BOUNDS = [[29.45, 34.25], [33.35, 35.9]];
@@ -146,11 +146,12 @@
     const meta = [p.city, p._dist != null ? formatDistance(p._dist) : null].filter(Boolean).join(" · ");
     const tags = AMENITIES.filter(a => a.filter && p[a.key] === true)
       .map(a => el("span", { class: "tag", text: a.label }));
+    const rate = ratingOf(p);
     const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
       el("span", { class: "card-title", text: p.name }),
       meta ? el("span", { class: "card-meta", text: meta }) : null,
-      hearts(p.rating) ? el("span", { class: "card-hearts", text: hearts(p.rating),
-        attrs: { "aria-label": "דירוג " + p.rating + " מתוך 5" } }) : null,
+      rate.hearts ? el("span", { class: "card-hearts", text: rate.hearts,
+        attrs: { "aria-label": "דירוג " + rate.avg + " מתוך 5" } }) : null,
       tags.length ? el("span", { class: "card-tags" }, tags) : null
     ]);
     btn.addEventListener("click", () => openPlace(p, btn));
@@ -176,11 +177,14 @@
       field("כתובת", p.address),
       field("קומה / איך מגיעים", p.floor_directions),
       field("שעות פתיחה", p.opening_hours),
-      field("הערות", p.notes),
+      field("הסבר", p.notes),
+      ...(p.experience ? [field("איך הייתה החוויה", p.experience)] : []),
       field("על מה יושבים", SEATING[p.seating_type] || null),
       field("ניקיון", CLEAN[p.cleanliness] || null),
-      ...(p.needs_key === true ? [field("כניסה", "צריך לבקש מפתח או אישור")] : []),
+      field("מפתח", p.needs_key === true ? "צריך לבקש מפתח או אישור"
+        : p.needs_key === false ? "לא צריך מפתח" : null),
       field("שימוש אחרון", lastUsedText(p)),
+      field("עודכן על ידי מבקרות", formatDate(p.info_updated_at)),
       field("נבדק לאחרונה", formatDate(p.last_verified)),
       ...(p._dist != null ? [field("מרחק ממך", formatDistance(p._dist))] : [])
     );
@@ -191,11 +195,12 @@
         el("span", { text: a.label + ": " + s.text })
       ]);
     }));
-    const hr = hearts(p.rating);
+    const rate = ratingOf(p);
     const rEl = $("place-rating");
-    rEl.hidden = !hr;
-    rEl.textContent = hr || "";
-    if (hr) rEl.setAttribute("aria-label", "דירוג " + p.rating + " מתוך 5");
+    rEl.hidden = !rate.hearts;
+    rEl.textContent = rate.hearts ? rate.hearts + " " + rate.avg + (rate.count > 1 ? " (" + rate.count + " דירוגים)" : "") : "";
+    if (rate.hearts) rEl.setAttribute("aria-label", "דירוג " + rate.avg + " מתוך 5");
+    renderComments(p);
     renderPhotos(p);
     setupBeenHere(p);
     const ll = Number(p.lat).toFixed(6) + "," + Number(p.lng).toFixed(6); // numbers only – safe in a URL
@@ -222,6 +227,40 @@
       ])));
     box.hidden = urls.length === 0;
   }
+
+  // Approved visitor comments, each with its date.
+  let commentsFor = null;
+  async function renderComments(p) {
+    const box = $("place-comments");
+    box.hidden = true;
+    commentsFor = p.id;
+    if (!state.live) return;
+    try {
+      const rows = await window.MDB.loadComments(p.id);
+      if (commentsFor !== p.id || !rows.length) return; // another place was opened meanwhile
+      box.replaceChildren(
+        el("h3", { class: "amenities-title", text: "מה כתבו מבקרות" }),
+        ...rows.map(r => el("div", { class: "comment" }, [
+          el("p", { text: r.comment }),
+          el("p", { class: "hint", text: [formatDate(r.created_at), hearts(r.rating)].filter(Boolean).join(" · ") })
+        ])));
+      box.hidden = false;
+    } catch (e) { console.warn(e); }
+  }
+
+  $("btn-report").addEventListener("click", () => {
+    const p = beenHerePlace;
+    if (!p) return;
+    window.MReport.open(p, async hasComment => {
+      try {
+        const fresh = await window.MDB.loadPlace(p.id);
+        if (fresh) Object.assign(p, clean(fresh));
+      } catch (e) { console.warn(e); } // saved anyway; the next page load shows it
+      render({ fit: false });
+      openPlace(p, lastOpener);
+      $("been-here-msg").textContent = "תודה! העדכון נשמר." + (hasComment ? " הטקסט יופיע אחרי בדיקה." : "");
+    });
+  });
 
   // "I've been here": once per place per day on this device (kept only in this browser).
   const VISIT_KEY = id => "menikot-visited-" + id;

@@ -15,6 +15,7 @@
   let pos = null;                 // {lat, lng} chosen for the place
   let city = null;                // from geocoding
   let photos = [];                // [{blob, url}]
+  let manualPin = false;          // she placed the pin herself, so editing the address keeps it
   let miniMap = null, pin = null;
 
   // ------------------------------------------------------------ open / close
@@ -32,7 +33,7 @@
     photos.forEach(p => URL.revokeObjectURL(p.url));
     photos = [];
     renderPreviews();
-    pos = null; city = null;
+    pos = null; city = null; manualPin = false;
     if (pin) { pin.remove(); pin = null; }
     $("f-map").hidden = true;
     $("f-map-hint").hidden = true;
@@ -55,30 +56,34 @@
     '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#A4503C" stroke="#fff" stroke-width="2" d="M24 3C14.9 3 7.5 10.2 7.5 19.2c0 11.9 14.4 24.6 15 25.1a2.3 2.3 0 0 0 3 0c.6-.5 15-13.2 15-25.1C40.5 10.2 33.1 3 24 3z"/>' +
     '<path fill="#FFF8EE" d="M24 9.5c-.5 0-8 8.6-8 13.5a8 8 0 0 0 16 0c0-4.9-7.5-13.5-8-13.5z"/></svg>';
 
+  function showMap() {
+    $("f-map").hidden = false;
+    $("f-map-hint").hidden = false;
+    if (!miniMap) {
+      miniMap = L.map("f-map", { minZoom: 6 }).setView([31.9, 34.9], 7);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(miniMap);
+      miniMap.attributionControl.setPrefix(false);
+      miniMap.on("click", e => { showError(""); manualPin = true; setPos(e.latlng.lat, e.latlng.lng); });
+    }
+    setTimeout(() => miniMap.invalidateSize(), 0);
+  }
+
   function setPos(lat, lng, zoom) {
     if (!isValidCoord(lat, lng)) {
       showError("המיקום שנמצא לא בתוך ישראל. נסו כתובת מדויקת יותר, או לחצו על המפה במקום הנכון.");
       return;
     }
     pos = { lat, lng };
-    $("f-map").hidden = false;
-    $("f-map-hint").hidden = false;
-    if (!miniMap) {
-      miniMap = L.map("f-map", { minZoom: 6 });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-      }).addTo(miniMap);
-      miniMap.attributionControl.setPrefix(false);
-      miniMap.on("click", e => setPos(e.latlng.lat, e.latlng.lng));
-    }
-    setTimeout(() => miniMap.invalidateSize(), 0);
+    showMap();
     if (!pin) {
       pin = L.marker([lat, lng], {
         draggable: true, title: "מיקום המקום", alt: "מיקום המקום",
         icon: L.divIcon({ className: "pin-icon", html: PIN_SVG, iconSize: [36, 44], iconAnchor: [18, 43] })
       }).addTo(miniMap);
-      pin.on("dragend", () => { const ll = pin.getLatLng(); pos = { lat: ll.lat, lng: ll.lng }; });
+      pin.on("dragend", () => { const ll = pin.getLatLng(); manualPin = true; pos = { lat: ll.lat, lng: ll.lng }; });
     } else {
       pin.setLatLng([lat, lng]);
     }
@@ -111,16 +116,19 @@
     try {
       const results = await nominatim("search", { q, countrycodes: "il", limit: "1", addressdetails: "1" });
       if (!results.length) {
-        showError("לא מצאנו את הכתובת. נסו לכתוב גם את העיר, או לחצו על \"אני נמצאת שם עכשיו\".");
+        showError("לא מצאנו את הכתובת. נסו לכתוב גם את העיר, או לחצו על המפה במקום הנכון.");
+        showMap();
         return false;
       }
       const r = results[0];
       city = cityOf(r.address);
+      manualPin = false;
       setPos(Number(r.lat), Number(r.lon), 17);
       return Boolean(pos);
     } catch (e) {
       console.warn(e);
-      showError("איתור הכתובת לא עבד כרגע. נסו שוב בעוד רגע.");
+      showError("איתור הכתובת לא עבד כרגע. אפשר ללחוץ על המפה במקום הנכון.");
+      showMap();
       return false;
     } finally {
       btn.disabled = false;
@@ -130,7 +138,7 @@
   $("f-address").addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); findAddress(); }
   });
-  $("f-address").addEventListener("input", () => { pos = null; city = null; });
+  $("f-address").addEventListener("input", () => { if (!manualPin) { pos = null; city = null; } });
 
   $("f-here").addEventListener("click", () => {
     if (!("geolocation" in navigator)) { showError("הדפדפן הזה לא תומך באיתור מיקום."); return; }
@@ -242,6 +250,7 @@
       btn.textContent = "שולחות…";
 
       const lock = radio("has_lock");
+      const key = radio("needs_key");
       const seating = radio("seating_type");
       const clean = radio("cleanliness");
       const rating = radio("rating");
@@ -251,11 +260,13 @@
         city: city ? String(city).slice(0, 60) : null,
         floor_directions: text("f-floor", 300),
         notes: text("f-notes", 1000),
+        experience: text("f-experience", 1000),
         lat: Math.round(pos.lat * 1e6) / 1e6,
         lng: Math.round(pos.lng * 1e6) / 1e6,
         has_lock: lock === "" ? null : lock === "true",
-        needs_key: checked("needs_key"),
+        needs_key: key === "" ? null : key === "true",
         seating_type: seating || null,
+        seating: seating ? seating !== "none" : null,
         cleanliness: clean ? Number(clean) : null,
         rating: rating ? Number(rating) : null,
         changing_table: checked("changing_table"),
