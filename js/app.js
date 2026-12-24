@@ -156,8 +156,8 @@
     const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
       el("span", { class: "card-title", text: p.name }),
       meta ? el("span", { class: "card-meta", text: meta }) : null,
-      rate.hearts ? el("span", { class: "card-hearts", text: rate.hearts + " (" + rate.count + ")",
-        attrs: { "aria-label": "דירוג " + rate.avg + " מתוך 5" } }) : null,
+      rate.hearts ? el("span", { class: "card-hearts",
+        attrs: { role: "img", "aria-label": "דירוג " + rate.avg + " מתוך 5, " + ratingsText(rate) } }, [rate.hearts, raters(rate)]) : null,
       tags.length ? el("span", { class: "card-tags" }, tags) : null
     ]);
     btn.addEventListener("click", () => openPlace(p, btn));
@@ -197,9 +197,10 @@
     const rate = ratingOf(p);
     const rEl = $("place-rating");
     rEl.classList.toggle("is-empty", !rate.hearts);
-    rEl.textContent = rate.hearts ? rate.hearts + " " + rate.avg + " (" + ratingsText(rate) + ")" : "עדיין אין דירוגים";
+    rEl.replaceChildren(...(rate.hearts ? [rate.hearts + " " + rate.avg, raters(rate)] : ["עדיין אין דירוגים"]));
     if (rate.hearts) rEl.setAttribute("aria-label", "דירוג " + rate.avg + " מתוך 5, " + ratingsText(rate));
     else rEl.removeAttribute("aria-label");
+    rate.hearts ? rEl.setAttribute("role", "img") : rEl.removeAttribute("role");
     const cEl = $("place-clean");
     cEl.className = "clean-badge " + cleanClass(p);
     cEl.textContent = "ניקיון: " + (CLEAN[p.cleanliness] || UNKNOWN);
@@ -215,6 +216,8 @@
     dlg.querySelector(".sheet-close").focus();
   }
 
+  /** How many women rated, e.g. "👩‍🍼 3". The words are in the aria-label next to it. */
+  const raters = rate => el("span", { class: "raters", text: "👩‍🍼 " + rate.count });
   const ratingsText = rate => countText(rate.count, "דירוג אחד", "דירוגים");
 
   /** Only what is known, each once: [good?, text]. */
