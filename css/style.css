@@ -142,6 +142,10 @@ button, input, textarea { letter-spacing: inherit; }
 .site-credit a { color: inherit; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
 .site-credit a:hover { color: var(--primary); }
 .site-credit-heart { color: var(--primary); }
+.site-credit .fb-link { display: inline-flex; align-items: center; gap: 6px; border-bottom: 0; }
+.fb-link svg { width: 18px; height: 18px; flex: none; fill: #1877F2; }
+.fb-link span { border-bottom: 1px solid currentColor; }
+@media (max-width: 899px) { .site-credit .fb-link { flex-basis: 100%; justify-content: center; min-height: 32px; } }
 
 /* ---------- bottom bar (thumb zone) ---------- */
 .bottom-bar {
