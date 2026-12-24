@@ -8,8 +8,7 @@
     "id", "name", "city", "address", "floor_directions", "opening_hours", "notes",
     "lat", "lng", "changing_table", "private_space", "accessible", "fathers_welcome",
     "sink", "seating", "last_verified",
-    "has_lock", "needs_key", "seating_type", "cleanliness", "rating", "photos", "last_used", "visit_count",
-    "experience", "rating_avg", "rating_count", "info_updated_at"
+    "has_lock", "needs_key", "seating_type", "cleanliness", "rating", "photos", "last_used", "visit_count"
   ].join(",");
 
   const PHOTO_BUCKET = "place-photos";
@@ -111,40 +110,5 @@
     return res.json();
   }
 
-  /**
-   * Rate a place and/or change its details. `report` keys are column names
-   * (rating, comment, needs_key...); leave out whatever wasn't answered.
-   * Returns the saved date, or null if the place isn't public.
-   */
-  async function reportPlace(id, report) {
-    const body = { p_id: id };
-    for (const [k, v] of Object.entries(report)) body["p_" + k] = v;
-    const res = await fetchWithTimeout(base() + "/rest/v1/rpc/report_place", {
-      method: "POST",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(body)
-    }, 15000);
-    if (!res.ok) throw new Error("Report HTTP " + res.status + " " + (await res.text()).slice(0, 300));
-    return res.json();
-  }
-
-  async function getRows(query) {
-    const res = await fetchWithTimeout(base() + "/rest/v1/" + query, { headers: authHeaders() }, 8000);
-    if (!res.ok) throw new Error("Read HTTP " + res.status);
-    return res.json();
-  }
-
-  /** Fresh copy of one place, or null. */
-  async function loadPlace(id) {
-    const rows = await getRows("places?select=" + PUBLIC_COLUMNS + "&id=eq." + encodeURIComponent(id));
-    return rows[0] || null;
-  }
-
-  /** Latest approved comments for a place: [{ created_at, rating, comment }]. */
-  function loadComments(id) {
-    return getRows("place_reports?select=created_at,rating,comment&comment_status=eq.approved&comment=not.is.null" +
-      "&order=created_at.desc&limit=10&place_id=eq." + encodeURIComponent(id));
-  }
-
-  window.MDB = { loadPlaces, loadPlace, loadComments, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, reportPlace };
+  window.MDB = { loadPlaces, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited };
 })();

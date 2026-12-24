@@ -88,13 +88,6 @@
     return "♥".repeat(n) + "♡".repeat(5 - n);
   }
 
-  /** The rating to show: the average of all ratings, or the one given when the place was added. */
-  function ratingOf(p) {
-    const avg = Number(p.rating_avg) || Number(p.rating) || null;
-    const count = Number(p.rating_count) || (avg ? 1 : 0);
-    return { hearts: avg ? hearts(Math.round(avg)) : null, avg, count };
-  }
-
   window.M = { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, triState, isValidCoord,
-               SEATING, CLEAN, hearts, ratingOf };
+               SEATING, CLEAN, hearts };
 })();
