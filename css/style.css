@@ -262,13 +262,13 @@ button, input, textarea { letter-spacing: inherit; }
 .photos img { display: block; height: 130px; width: auto; max-width: 220px; object-fit: cover; border-radius: var(--radius); }
 
 /* ---------- I've been here ---------- */
-.been-here { margin-top: 22px; }
+.been-here { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 16px; }
 .btn-been { width: 100%; background: transparent; color: var(--primary); border-color: var(--line); }
 .btn-been:disabled { opacity: .6; cursor: default; }
-.been-here-msg { margin: 8px 0 0; font-size: .92rem; color: var(--text); min-height: 1.2em; }
+.been-here-msg { grid-column: 1 / -1; margin: 0; font-size: .92rem; color: var(--text); min-height: 1.2em; }
 .been-here-msg:empty { display: none; }
 
-.btn-been + .btn-been { margin-top: 8px; }
+
 
 /* ---------- visitor comments, rate / change form ---------- */
 .comment { padding: 10px 0; border-top: 1px solid var(--border); }
