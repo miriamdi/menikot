@@ -212,9 +212,8 @@
     cEl.className = "clean-badge " + cleanClass(p);
     cEl.textContent = "ניקיון: " + (CLEAN[p.cleanliness] || UNKNOWN);
     showViews(p);
-    const about = [p.notes, p.experience].filter(Boolean);
-    $("place-about").replaceChildren(...about.map(t => el("p", { text: t })));
-    $("place-about").hidden = !about.length;
+    $("place-about").replaceChildren(...(p.notes ? [el("p", { text: p.notes })] : []));
+    $("place-about").hidden = !p.notes;
     renderComments(p);
     renderPhotos(p);
     setupBeenHere(p);
@@ -275,23 +274,27 @@
     box.hidden = urls.length === 0;
   }
 
-  // Approved visitor comments, each with its date.
+  // Visitor comments, newest first, each with its date. The last one is what
+  // whoever added the place wrote about her visit (dated when it was added).
   let commentsFor = null;
   async function renderComments(p) {
     const box = $("place-comments");
-    box.hidden = true;
-    commentsFor = p.id;
-    if (!state.live) return;
-    try {
-      const rows = await window.MDB.loadComments(p.id);
-      if (commentsFor !== p.id || !rows.length) return; // another place was opened meanwhile
+    const first = p.experience ? [{ comment: p.experience, created_at: p.created_at, rating: p.rating }] : [];
+    const draw = rows => {
       box.replaceChildren(
         el("h3", { class: "amenities-title", text: "מה כתבו מבקרות" }),
         ...rows.map(r => el("div", { class: "comment" }, [
           el("p", { text: r.comment }),
           el("p", { class: "hint", text: [formatDate(r.created_at), hearts(r.rating)].filter(Boolean).join(" · ") })
         ])));
-      box.hidden = false;
+      box.hidden = !rows.length;
+    };
+    commentsFor = p.id;
+    draw(first);
+    if (!state.live) return;
+    try {
+      const rows = await window.MDB.loadComments(p.id);
+      if (commentsFor === p.id && rows.length) draw(rows.concat(first)); // unless another place was opened meanwhile
     } catch (e) { console.warn(e); }
   }
 
