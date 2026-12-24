@@ -13,6 +13,7 @@
   --muted: #70655F;
   --primary: #7D3F45;
   --primary-hover: #66323A;
+  --comment: #A5434F;       /* visitor text: a brighter rosewood, 6:1 on white */
   --primary-soft: #F6EDE9;
   --border: #E9E1DA;         /* hairlines */
   --line: #CDC0B7;           /* outlines of controls */
@@ -249,6 +250,7 @@ button, input, textarea { letter-spacing: inherit; }
 .clean-badge.clean-1 { --dot: #B4493F; }
 .place-about { margin: 0 0 14px; }
 .place-about p { margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere; }
+.place-about p, .comment p:not(.hint) { color: var(--comment); }
 .card-hearts { display: block; font-size: .85rem; margin-top: 4px; }
 
 /* ---------- photos in place details ---------- */
