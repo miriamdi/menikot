@@ -172,10 +172,6 @@ button, input, textarea { letter-spacing: inherit; }
 .sheet-inner { position: relative; padding: 26px 24px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; max-height: 88dvh; }
 .sheet-close { position: absolute; top: 16px; inset-inline-end: 12px; }
 .place-title { margin: 0 0 8px; padding-inline-end: 48px; font-family: var(--serif); font-weight: 500; font-size: 1.75rem; line-height: 1.2; color: var(--text); }
-.fields { margin: 14px 0 0; }
-.fields div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid var(--border); }
-.fields dt { font-size: .93rem; color: var(--muted); }
-.fields dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .unknown { color: var(--muted); }
 .amenities-title { margin: 24px 0 8px; font-family: var(--serif); font-weight: 500; font-size: 1.25rem; }
 .amenities { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
@@ -250,10 +246,14 @@ button, input, textarea { letter-spacing: inherit; }
 .clean-badge.clean-1 { --dot: #B4493F; }
 .place-dates { margin: 0 0 8px; font-size: .88rem; color: var(--muted); }
 .place-views { margin: 0; font-size: .95rem; color: var(--muted); }
-.place-views:empty { display: none; }
+.place-views { display: inline-flex; align-items: center; gap: 5px; }
+.place-views svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.place-address { margin: 0; }
+.place-floor { margin: 2px 0 0; font-size: .93rem; color: var(--muted); }
+.place-line { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
 .place-about { margin: 0 0 14px; }
 .place-about p { margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere; }
-.place-about p, .comment p:not(.hint) { color: var(--comment); }
+.place-about p, .comment p:not(.comment-meta) { color: var(--comment); }
 .card-hearts { display: block; font-size: .85rem; margin-top: 4px; }
 
 /* ---------- photos in place details ---------- */
@@ -271,7 +271,12 @@ button, input, textarea { letter-spacing: inherit; }
 
 
 /* ---------- visitor comments, rate / change form ---------- */
-.comment { padding: 10px 0; border-top: 1px solid var(--border); }
+/* each comment is a chat bubble, with a small tail at the top corner */
+.comments { margin: 0 0 18px; }
+.comment { position: relative; width: fit-content; max-width: 88%; margin: 0 8px 10px 0; padding: 9px 14px 7px;
+  background: var(--primary-soft); border-radius: 14px; border-start-start-radius: 0; }
+.comment::before { content: ""; position: absolute; top: 0; right: -8px; border-top: 10px solid var(--primary-soft); border-right: 8px solid transparent; }
+.comment .comment-meta { margin-top: 3px; font-size: .78rem; color: var(--muted); text-align: end; }
 .comment p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .rp-changes { border: 1px solid var(--border); border-radius: var(--radius); padding: 0 14px; }
 .rp-changes summary { min-height: var(--tap); padding: 12px 0; font-weight: 700; cursor: pointer; color: var(--primary); }

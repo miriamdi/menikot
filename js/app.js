@@ -167,13 +167,6 @@
   // ------------------------------------------------------------- details
   let lastOpener = null;
 
-  function field(label, value) {
-    const dd = value
-      ? el("dd", { text: value })
-      : el("dd", { class: "unknown", text: UNKNOWN });
-    return el("div", {}, [el("dt", { text: label }), dd]);
-  }
-
   /** Street, number and city. Addresses typed with a comma already include the city. */
   function fullAddress(p) {
     if (!p.address) return p.city;
@@ -190,11 +183,10 @@
       formatDate(p.created_at) && "העלאה " + formatDate(p.created_at),
       updated && "עדכון אחרון " + formatDate(updated)
     ].filter(Boolean).join(" · ");
-    $("place-fields").replaceChildren(
-      ...[["כתובת", fullAddress(p)], ["איך מגיעות", p.floor_directions],
-        ["מרחק ממך", p._dist != null ? formatDistance(p._dist) : null]]
-        .filter(f => f[1]).map(f => field(f[0], f[1]))
-    );
+    $("place-address").textContent = [fullAddress(p), p._dist != null ? formatDistance(p._dist) + " ממך" : null]
+      .filter(Boolean).join(" · ");
+    $("place-floor").textContent = p.floor_directions || "";
+    $("place-floor").hidden = !p.floor_directions;
     const known = features(p);
     $("place-amenities").replaceChildren(...(known.length
       ? known.map(f => el("li", { class: f[0] ? "v-yes" : "v-no" }, [
@@ -248,7 +240,9 @@
   async function showViews(p) {
     const draw = () => {
       const n = Number(p.view_count) || 0;
-      $("place-views").textContent = n ? countText(n, "צפייה אחת", "צפיות") : "";
+      $("place-views").hidden = !n;
+      $("place-views-n").textContent = n;
+      $("place-views-text").textContent = countText(n, "צפייה אחת", "צפיות");
     };
     viewsFor = p.id;
     draw();
@@ -285,7 +279,7 @@
         el("h3", { class: "amenities-title", text: "מה כתבו מבקרות" }),
         ...rows.map(r => el("div", { class: "comment" }, [
           el("p", { text: r.comment }),
-          el("p", { class: "hint", text: [formatDate(r.created_at), hearts(r.rating)].filter(Boolean).join(" · ") })
+          el("p", { class: "comment-meta", text: [formatDate(r.created_at), hearts(r.rating)].filter(Boolean).join(" · ") })
         ])));
       box.hidden = !rows.length;
     };

@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=257e0733">
+  <link rel="stylesheet" href="css/style.css?v=d7c77f66">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
@@ -101,11 +101,17 @@
     <div class="sheet-inner">
       <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
       <h2 id="place-title" class="place-title"></h2>
+      <p id="place-address" class="place-address"></p>
+      <p id="place-floor" class="place-floor" hidden></p>
+      <hr class="place-line">
       <p id="place-dates" class="place-dates"></p>
       <div class="place-score">
         <p id="place-rating" class="hearts"></p>
         <p id="place-clean" class="clean-badge"></p>
-        <p id="place-views" class="place-views"></p>
+        <p id="place-views" class="place-views" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="place-views-n" aria-hidden="true"></span><span id="place-views-text" class="visually-hidden"></span>
+        </p>
       </div>
       <div id="been-here" class="been-here" hidden>
         <button type="button" id="btn-been-here" class="btn btn-been">
@@ -117,7 +123,6 @@
       <div id="place-about" class="place-about" hidden></div>
       <div id="place-comments" class="comments" hidden></div>
       <div id="place-photos" class="photos" hidden></div>
-      <dl id="place-fields" class="fields"></dl>
       <ul id="place-amenities" class="amenities"></ul>
       <div class="nav-buttons">
         <a id="btn-waze" class="btn btn-primary" target="_blank" rel="noopener noreferrer">ניווט ב-Waze</a>
@@ -299,7 +304,7 @@
   <script src="js/util.js?v=6a141169"></script>
   <script src="js/db.js?v=49934943"></script>
   <script src="js/report.js?v=2a5d120c"></script>
-  <script src="js/app.js?v=8ee6d145"></script>
+  <script src="js/app.js?v=ca57d231"></script>
   <script src="js/addplace.js?v=37ac1f43"></script>
 </body>
 </html>
