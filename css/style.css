@@ -24,7 +24,6 @@
   --warn-text: #5A4300;
   --radius: 8px;
   --tap: 48px;
-  --bar-h: 64px;
   --shadow: 0 4px 16px rgba(43, 36, 34, .14);
   --serif: "Frank Ruhl Libre", "David", "Times New Roman", serif;
   font-size: 17px;
@@ -96,7 +95,6 @@ button, input, textarea { letter-spacing: inherit; }
 .chip:hover { border-color: var(--primary); color: var(--primary); }
 .chip[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
 .chip[aria-pressed="true"]::before { content: "✓ "; }
-.result-count { margin: 2px 0 0; font-size: .88rem; color: var(--muted); min-height: 1.3em; }
 
 /* ---------- buttons ---------- */
 .icon-btn {
@@ -138,9 +136,8 @@ button, input, textarea { letter-spacing: inherit; }
 /* ---------- credit footer ---------- */
 .site-credit {
   flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px;
-  padding: 6px 12px; font-size: .8rem; text-align: center; color: var(--muted);
+  padding: 6px 12px max(6px, env(safe-area-inset-bottom)); font-size: .8rem; text-align: center; color: var(--muted);
   border-top: 1px solid var(--border);
-  margin-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); /* clear the fixed bottom bar */
 }
 .site-credit a { color: inherit; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
 .site-credit a:hover { color: var(--primary); }
@@ -148,9 +145,9 @@ button, input, textarea { letter-spacing: inherit; }
 
 /* ---------- bottom bar (thumb zone) ---------- */
 .bottom-bar {
-  position: fixed; inset-inline: 0; bottom: 0; z-index: 1000;
+  flex: none; z-index: 1000;
   display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px;
-  padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+  padding: 8px 12px;
   background: var(--surface); border-top: 1px solid var(--border);
 }
 .bar-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -218,9 +215,9 @@ button, input, textarea { letter-spacing: inherit; }
   .layout { display: contents; }
   .layout[data-view] .list-panel { display: block; grid-area: 5 / 1; padding: 0 28px 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .layout[data-view] .map-panel { display: block; grid-area: 4 / 2 / 6 / 3; border-inline-start: 1px solid var(--border); }
-  .site-credit { grid-area: 6 / 1 / 7 / -1; margin-bottom: 0; }
+  .site-credit { grid-area: 6 / 1 / 7 / -1; }
   /* only "near me" remains, floating over the map's bottom-left corner */
-  .bottom-bar { display: block; inset-inline-start: auto; inset-inline-end: 24px; bottom: 60px; padding: 0; border: 0; background: transparent; }
+  .bottom-bar { position: fixed; display: block; inset-inline-start: auto; inset-inline-end: 24px; bottom: 60px; padding: 0; border: 0; background: transparent; }
   .bottom-bar #view-map, .bottom-bar #view-list { display: none; }
   .bottom-bar .bar-btn-primary { padding: 0 22px; box-shadow: var(--shadow); }
   .sheet { margin: auto; max-width: 540px; border-radius: 12px; }

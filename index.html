@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=e009f51f">
+  <link rel="stylesheet" href="css/style.css?v=8ff6a200">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
@@ -65,7 +65,7 @@
       <button type="button" class="chip" data-filter="is_clean" aria-pressed="false">נקי</button>
       <button type="button" class="chip" data-filter="top_rated" aria-pressed="false">דירוג 4 ומעלה</button>
     </div>
-    <p id="result-count" class="result-count" aria-live="polite"></p>
+    <p id="result-count" class="visually-hidden" aria-live="polite"></p>
   </section>
 
   <main class="layout" data-view="map">
@@ -78,13 +78,6 @@
     </section>
   </main>
 
-  <footer class="site-credit" dir="ltr" lang="en">
-    <span>by <a href="https://www.linkedin.com/in/miriam-dissen/" target="_blank" rel="noopener noreferrer">Miriam Dissen</a>
-      <span class="site-credit-heart" aria-hidden="true">♥</span> ·
-      <a href="https://github.com/miriamdi/menikot" target="_blank" rel="noopener noreferrer">GitHub</a></span>
-    <span class="site-credit-note">Open source. You are welcome to use it and contribute.</span>
-  </footer>
-
   <nav class="bottom-bar" aria-label="תצוגה">
     <button type="button" id="view-map" class="bar-btn" aria-pressed="true">
       <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg> מפה
@@ -96,6 +89,13 @@
       <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg> קרוב אליי
     </button>
   </nav>
+
+  <footer class="site-credit" dir="ltr" lang="en">
+    <span>by <a href="https://www.linkedin.com/in/miriam-dissen/" target="_blank" rel="noopener noreferrer">Miriam Dissen</a>
+      <span class="site-credit-heart" aria-hidden="true">♥</span> ·
+      <a href="https://github.com/miriamdi/menikot" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+    <span class="site-credit-note">Open source. You are welcome to use it and contribute.</span>
+  </footer>
 
   <dialog id="place-dialog" class="sheet" aria-labelledby="place-title">
     <div class="sheet-inner">
