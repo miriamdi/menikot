@@ -6,7 +6,7 @@ window.MENIKOT_CONFIG = {
   // required (social sharing tags). After changing it, run:
   //   python scripts/apply_site_url.py
   // which copies it into the <meta> tags of the HTML pages.
-  SITE_URL: "https://miriamdi.github.io/menikot/",
+  SITE_URL: "https://menikot.netlify.app/",
 
   // Supabase (filled in at stage 2). Only the PUBLIC "anon"/"publishable"
   // key may ever go here. NEVER put the service_role/secret key here.

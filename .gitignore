@@ -7,3 +7,5 @@ Thumbs.db
 .vscode/
 .env
 *.local
+# Supabase CLI local state (project link, tokens)
+supabase/.temp/
