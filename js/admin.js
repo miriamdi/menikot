@@ -125,7 +125,7 @@
     ["name", "שם", { maxlength: 120 }],
     ["address", "כתובת מלאה (רחוב, מספר, עיר)", { maxlength: 200 }],
     ["city", "עיר", { maxlength: 60 }],
-    ["floor_directions", "קומה / איך מגיעים", { maxlength: 300 }],
+    ["floor_directions", "קומה / איך מגיעות", { maxlength: 300 }],
     ["notes", "הסבר", { maxlength: 1000, rows: 3 }],
     ["experience", "איך הייתה החוויה", { maxlength: 1000, rows: 3 }],
     ["uploaded_by", "הועלה על ידי", { maxlength: 120 }]
@@ -133,7 +133,7 @@
   const CHOICES = [
     ["rating", "דירוג", [["", "אין"]].concat([1, 2, 3, 4, 5].map(n => [String(n), hearts(n)]))],
     ["cleanliness", "ניקיון", [["", "לא ידוע"], ["3", CLEAN[3]], ["2", CLEAN[2]], ["1", CLEAN[1]]]],
-    ["seating_type", "על מה יושבים", [["", "לא ידוע"]].concat(Object.entries(SEATING))],
+    ["seating_type", "על מה יושבות", [["", "לא ידוע"]].concat(Object.entries(SEATING))],
     ["needs_key", "צריך מפתח / אישור", YES_NO],
     ["has_lock", "דלת ננעלת", YES_NO],
     ["changing_table", "שידת החתלה", YES_NO],

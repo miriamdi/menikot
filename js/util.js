@@ -65,13 +65,6 @@
     { key: "seating",         label: "כורסה / מושב" }
   ];
 
-  /** true → "יש", false → "אין", anything else → "לא ידוע" (never "no"). */
-  function triState(v) {
-    if (v === true) return { cls: "v-yes", icon: "✓", text: "יש" };
-    if (v === false) return { cls: "v-no", icon: "✕", text: "אין" };
-    return { cls: "v-unknown", icon: "?", text: UNKNOWN };
-  }
-
   function isValidCoord(lat, lng) {
     return Number.isFinite(lat) && Number.isFinite(lng) &&
       lat >= 29 && lat <= 33.5 && lng >= 34 && lng <= 36;
@@ -94,6 +87,9 @@
     return { hearts: avg ? hearts(Math.round(avg)) : null, avg, count };
   }
 
-  window.M = { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, triState, isValidCoord,
-               SEATING, CLEAN, hearts, ratingOf };
+  /** 1 → "דירוג אחד", 3 → "3 דירוגים". */
+  const countText = (n, one, many) => (n === 1 ? one : n + " " + many);
+
+  window.M = { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, isValidCoord,
+               SEATING, CLEAN, hearts, ratingOf, countText };
 })();

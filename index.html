@@ -101,15 +101,16 @@
     <div class="sheet-inner">
       <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
       <h2 id="place-title" class="place-title"></h2>
+      <p id="place-dates" class="place-dates"></p>
       <div class="place-score">
         <p id="place-rating" class="hearts"></p>
         <p id="place-clean" class="clean-badge"></p>
+        <p id="place-views" class="place-views"></p>
       </div>
       <div id="place-about" class="place-about" hidden></div>
       <div id="place-comments" class="comments" hidden></div>
       <div id="place-photos" class="photos" hidden></div>
       <dl id="place-fields" class="fields"></dl>
-      <h3 class="amenities-title">מאפיינים</h3>
       <ul id="place-amenities" class="amenities"></ul>
       <div id="been-here" class="been-here" hidden>
         <button type="button" id="btn-been-here" class="btn btn-been">
@@ -151,7 +152,7 @@
         </div>
 
         <div class="f-row">
-          <label for="f-floor">קומה / איך מגיעים <span class="opt">(לא חובה)</span></label>
+          <label for="f-floor">קומה / איך מגיעות <span class="opt">(לא חובה)</span></label>
           <input id="f-floor" name="floor_directions" type="text" maxlength="300" autocomplete="off"
                  placeholder="למשל: קומה 2, ליד השירותים">
         </div>
@@ -175,7 +176,7 @@
         </fieldset>
 
         <fieldset class="f-row">
-          <legend>על מה יושבים?</legend>
+          <legend>על מה יושבות?</legend>
           <div class="seg">
             <label><input type="radio" name="seating_type" value="couch"><span>ספה</span></label>
             <label><input type="radio" name="seating_type" value="armchair"><span>כורסה</span></label>

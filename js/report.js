@@ -11,7 +11,7 @@
   const CHANGES = [
     { key: "needs_key",      label: "צריך מפתח או אישור?", options: YES_NO },
     { key: "has_lock",       label: "אפשר לנעול את הדלת?", options: YES_NO },
-    { key: "seating_type",   label: "על מה יושבים?", options: Object.entries(SEATING) },
+    { key: "seating_type",   label: "על מה יושבות?", options: Object.entries(SEATING) },
     { key: "cleanliness",    label: "כמה נקי?", options: [["3", CLEAN[3]], ["2", CLEAN[2]], ["1", CLEAN[1]]] },
     { key: "changing_table", label: "יש שידת החתלה?", options: YES_NO },
     { key: "sink",           label: "יש כיור?", options: YES_NO },

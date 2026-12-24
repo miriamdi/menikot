@@ -10,7 +10,7 @@
     "sink", "seating",
     "has_lock", "needs_key", "seating_type", "cleanliness", "rating", "photos", "last_used", "visit_count",
     "experience", "rating_avg", "rating_count", "info_updated_at",
-    "created_at", "uploaded_by"
+    "created_at", "view_count"
   ].join(",");
 
   const PHOTO_BUCKET = "place-photos";
@@ -112,6 +112,17 @@
     return res.json();
   }
 
+  /** Count one view of a place. Returns the new total, or null. */
+  async function addView(id) {
+    const res = await fetchWithTimeout(base() + "/rest/v1/rpc/add_view", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ p_id: id })
+    }, 8000);
+    if (!res.ok) throw new Error("View HTTP " + res.status);
+    return res.json();
+  }
+
   /**
    * Rate a place and/or change its details. `report` keys are column names
    * (rating, comment, needs_key...); leave out whatever wasn't answered.
@@ -147,5 +158,5 @@
       "&order=created_at.desc&limit=10&place_id=eq." + encodeURIComponent(id));
   }
 
-  window.MDB = { loadPlaces, loadPlace, loadComments, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, reportPlace };
+  window.MDB = { loadPlaces, loadPlace, loadComments, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, reportPlace };
 })();

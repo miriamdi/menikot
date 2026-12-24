@@ -1,8 +1,8 @@
 // מניקות – public map & list
 (function () {
   "use strict";
-  const { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, triState, isValidCoord,
-          SEATING, CLEAN, hearts, ratingOf } = window.M;
+  const { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, isValidCoord,
+          SEATING, CLEAN, hearts, countText, ratingOf } = window.M;
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   const ISRAEL_BOUNDS = [[29.45, 34.25], [33.35, 35.9]];
@@ -156,7 +156,7 @@
     const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
       el("span", { class: "card-title", text: p.name }),
       meta ? el("span", { class: "card-meta", text: meta }) : null,
-      rate.hearts ? el("span", { class: "card-hearts", text: rate.hearts,
+      rate.hearts ? el("span", { class: "card-hearts", text: rate.hearts + " (" + rate.count + ")",
         attrs: { "aria-label": "דירוג " + rate.avg + " מתוך 5" } }) : null,
       tags.length ? el("span", { class: "card-tags" }, tags) : null
     ]);
@@ -185,34 +185,33 @@
   function openPlace(p, opener) {
     lastOpener = opener || document.activeElement;
     $("place-title").textContent = p.name;
+    const updated = [p.info_updated_at, p.last_used].filter(Boolean).sort().pop(); // YYYY-MM-DD
+    $("place-dates").textContent = [
+      formatDate(p.created_at) && "העלאה " + formatDate(p.created_at),
+      updated && "עדכון אחרון " + formatDate(updated)
+    ].filter(Boolean).join(" · ");
     $("place-fields").replaceChildren(
-      field("כתובת", fullAddress(p)),
-      field("קומה / איך מגיעים", p.floor_directions),
-      field("על מה יושבים", SEATING[p.seating_type] || null),
-      field("מפתח", p.needs_key === true ? "צריך לבקש מפתח או אישור"
-        : p.needs_key === false ? "לא צריך מפתח" : null),
-      field("נוסף בתאריך", formatDate(p.created_at)),
-      ...(p.uploaded_by ? [field("הועלה על ידי", p.uploaded_by)] : []),
-      field("שימוש אחרון", lastUsedText(p)),
-      field("עודכן על ידי מבקרות", formatDate(p.info_updated_at)),
-      ...(p._dist != null ? [field("מרחק ממך", formatDistance(p._dist))] : [])
+      ...[["כתובת", fullAddress(p)], ["איך מגיעות", p.floor_directions],
+        ["מרחק ממך", p._dist != null ? formatDistance(p._dist) : null]]
+        .filter(f => f[1]).map(f => field(f[0], f[1]))
     );
-    $("place-amenities").replaceChildren(...AMENITIES.map(a => {
-      const s = triState(p[a.key]);
-      return el("li", { class: s.cls }, [
-        el("span", { text: s.icon, attrs: { "aria-hidden": "true" } }),
-        el("span", { text: a.label + ": " + s.text })
-      ]);
-    }));
+    const known = features(p);
+    $("place-amenities").replaceChildren(...(known.length
+      ? known.map(f => el("li", { class: f[0] ? "v-yes" : "v-no" }, [
+        el("span", { text: f[0] ? "✓" : "✕", attrs: { "aria-hidden": "true" } }),
+        el("span", { text: f[1] })
+      ]))
+      : [el("li", { class: "v-unknown", text: "עוד אין פרטים על החדר. היית כאן? ספרי לנו." })]));
     const rate = ratingOf(p);
     const rEl = $("place-rating");
     rEl.classList.toggle("is-empty", !rate.hearts);
-    rEl.textContent = rate.hearts ? rate.hearts + " " + rate.avg + (rate.count > 1 ? " (" + rate.count + " דירוגים)" : "") : "עדיין אין דירוג";
-    if (rate.hearts) rEl.setAttribute("aria-label", "דירוג " + rate.avg + " מתוך 5");
+    rEl.textContent = rate.hearts ? rate.hearts + " " + rate.avg + " (" + ratingsText(rate) + ")" : "עדיין אין דירוגים";
+    if (rate.hearts) rEl.setAttribute("aria-label", "דירוג " + rate.avg + " מתוך 5, " + ratingsText(rate));
     else rEl.removeAttribute("aria-label");
     const cEl = $("place-clean");
     cEl.className = "clean-badge " + cleanClass(p);
     cEl.textContent = "ניקיון: " + (CLEAN[p.cleanliness] || UNKNOWN);
+    showViews(p);
     const about = [p.notes, p.experience].filter(Boolean);
     $("place-about").replaceChildren(...about.map(t => el("p", { text: t })));
     $("place-about").hidden = !about.length;
@@ -227,11 +226,43 @@
     dlg.querySelector(".sheet-close").focus();
   }
 
-  function lastUsedText(p) {
-    const d = formatDate(p.last_used);
-    if (!d) return null;
-    const n = Number(p.visit_count) || 0;
-    return d + (n > 1 ? " (" + n + " אמהות סימנו שהיו כאן)" : "");
+  const ratingsText = rate => countText(rate.count, "דירוג אחד", "דירוגים");
+
+  /** Only what is known, each once: [good?, text]. */
+  function features(p) {
+    const either = (v, yes, no) => (v === true ? [true, yes] : v === false ? [false, no] : null);
+    return [
+      SEATING[p.seating_type] ? [p.seating_type !== "none", SEATING[p.seating_type]]
+        : either(p.seating, "יש איפה לשבת", "אין מושב"),
+      either(p.changing_table, "שידת החתלה", "אין שידת החתלה"),
+      either(p.sink, "כיור", "אין כיור"),
+      either(p.private_space, "חדר פרטי", "לא פרטי"),
+      either(p.has_lock, "דלת ננעלת", "לא ננעל"),
+      p.needs_key === true ? [false, "צריך מפתח או אישור"] : p.needs_key === false ? [true, "בלי מפתח"] : null,
+      either(p.accessible, "נגיש", "לא נגיש")
+    ].filter(Boolean);
+  }
+
+  // Views: each place is counted once a day per browser, and never for the admin's own browser.
+  const VIEW_KEY = id => "menikot-viewed-" + id;
+  let viewsFor = null;
+  async function showViews(p) {
+    const draw = () => {
+      const n = Number(p.view_count) || 0;
+      $("place-views").textContent = n ? countText(n, "צפייה אחת", "צפיות") : "";
+    };
+    viewsFor = p.id;
+    draw();
+    if (!state.live || !UUID.test(String(p.id))) return;
+    try {
+      if (localStorage.getItem("menikot-admin-session") || localStorage.getItem(VIEW_KEY(p.id)) === todayIso()) return;
+      localStorage.setItem(VIEW_KEY(p.id), todayIso());
+    } catch (e) { return; } // can't remember it, so don't count it again and again
+    try {
+      const n = await window.MDB.addView(p.id);
+      if (n) p.view_count = n;
+      if (viewsFor === p.id) draw();
+    } catch (e) { console.warn(e); }
   }
 
   function renderPhotos(p) {
