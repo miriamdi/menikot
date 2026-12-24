@@ -20,6 +20,7 @@ Plain HTML/CSS/JavaScript – no build step.
 | `data/places.json` | Saved copy of approved places (fallback) |
 | `assets/` | Logo, icons, social-sharing image |
 | `vendor/` | Copies of Leaflet 1.9.4 and Leaflet.markercluster 1.5.3 (with their licences) |
+| `scripts/stamp_versions.py` | **Run before every commit that changes `css/` or `js/`**, so browsers load the new files instead of saved old ones |
 | `scripts/apply_site_url.py` | Copies `SITE_URL` from `js/config.js` into the sharing tags |
 | `private/` | Your raw lists. **Ignored by git – never uploaded.** |
 
