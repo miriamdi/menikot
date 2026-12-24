@@ -1,7 +1,9 @@
 // מניקות – public map & list
 (function () {
   "use strict";
-  const { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, triState, isValidCoord } = window.M;
+  const { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, triState, isValidCoord,
+          SEATING, CLEAN, hearts, ratingOf } = window.M;
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   const ISRAEL_BOUNDS = [[29.45, 34.25], [33.35, 35.9]];
   const $ = id => document.getElementById(id);
@@ -12,7 +14,8 @@
     query: "",
     filters: new Set(),
     userPos: null,       // {lat,lng} – kept in memory only, never stored or sent
-    isSample: false
+    isSample: false,
+    live: false          // true when places came from the database (so "I've been here" can work)
   };
 
   // ------------------------------------------------------------------ map
@@ -25,7 +28,7 @@
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
 
   const PIN_SVG =
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#B8416E" stroke="#fff" stroke-width="2" d="M24 3C14.9 3 7.5 10.2 7.5 19.2c0 11.9 14.4 24.6 15 25.1a2.3 2.3 0 0 0 3 0c.6-.5 15-13.2 15-25.1C40.5 10.2 33.1 3 24 3z"/>' +
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#A4503C" stroke="#fff" stroke-width="2" d="M24 3C14.9 3 7.5 10.2 7.5 19.2c0 11.9 14.4 24.6 15 25.1a2.3 2.3 0 0 0 3 0c.6-.5 15-13.2 15-25.1C40.5 10.2 33.1 3 24 3z"/>' +
     '<path fill="#FFF8EE" d="M24 9.5c-.5 0-8 8.6-8 13.5a8 8 0 0 0 16 0c0-4.9-7.5-13.5-8-13.5z"/></svg>';
   const pinIcon = L.divIcon({ className: "pin-icon", html: PIN_SVG, iconSize: [36, 44], iconAnchor: [18, 43] });
 
@@ -74,6 +77,7 @@
       const res = await window.MDB.loadPlaces();
       state.places = res.places.map(clean).filter(Boolean);
       state.isSample = res.isSample;
+      state.live = res.source === "live";
       const notes = [];
       if (res.isSample) notes.push("⚠️ שימו לב: כל המקומות כאן בדויים – נתוני דוגמה לבדיקת האתר בלבד.");
       if (res.source === "fallback") {
@@ -142,9 +146,12 @@
     const meta = [p.city, p._dist != null ? formatDistance(p._dist) : null].filter(Boolean).join(" · ");
     const tags = AMENITIES.filter(a => a.filter && p[a.key] === true)
       .map(a => el("span", { class: "tag", text: a.label }));
+    const rate = ratingOf(p);
     const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
       el("span", { class: "card-title", text: p.name }),
       meta ? el("span", { class: "card-meta", text: meta }) : null,
+      rate.hearts ? el("span", { class: "card-hearts", text: rate.hearts,
+        attrs: { "aria-label": "דירוג " + rate.avg + " מתוך 5" } }) : null,
       tags.length ? el("span", { class: "card-tags" }, tags) : null
     ]);
     btn.addEventListener("click", () => openPlace(p, btn));
@@ -170,7 +177,14 @@
       field("כתובת", p.address),
       field("קומה / איך מגיעים", p.floor_directions),
       field("שעות פתיחה", p.opening_hours),
-      field("הערות", p.notes),
+      field("הסבר", p.notes),
+      ...(p.experience ? [field("איך הייתה החוויה", p.experience)] : []),
+      field("על מה יושבים", SEATING[p.seating_type] || null),
+      field("ניקיון", CLEAN[p.cleanliness] || null),
+      field("מפתח", p.needs_key === true ? "צריך לבקש מפתח או אישור"
+        : p.needs_key === false ? "לא צריך מפתח" : null),
+      field("שימוש אחרון", lastUsedText(p)),
+      field("עודכן על ידי מבקרות", formatDate(p.info_updated_at)),
       field("נבדק לאחרונה", formatDate(p.last_verified)),
       ...(p._dist != null ? [field("מרחק ממך", formatDistance(p._dist))] : [])
     );
@@ -181,6 +195,14 @@
         el("span", { text: a.label + ": " + s.text })
       ]);
     }));
+    const rate = ratingOf(p);
+    const rEl = $("place-rating");
+    rEl.hidden = !rate.hearts;
+    rEl.textContent = rate.hearts ? rate.hearts + " " + rate.avg + (rate.count > 1 ? " (" + rate.count + " דירוגים)" : "") : "";
+    if (rate.hearts) rEl.setAttribute("aria-label", "דירוג " + rate.avg + " מתוך 5");
+    renderComments(p);
+    renderPhotos(p);
+    setupBeenHere(p);
     const ll = Number(p.lat).toFixed(6) + "," + Number(p.lng).toFixed(6); // numbers only – safe in a URL
     $("btn-waze").href = "https://waze.com/ul?ll=" + ll + "&navigate=yes";
     $("btn-gmaps").href = "https://www.google.com/maps/dir/?api=1&destination=" + ll;
@@ -188,6 +210,94 @@
     if (!dlg.open) dlg.showModal();
     dlg.querySelector(".sheet-close").focus();
   }
+
+  function lastUsedText(p) {
+    const d = formatDate(p.last_used);
+    if (!d) return null;
+    const n = Number(p.visit_count) || 0;
+    return d + (n > 1 ? " (" + n + " אמהות סימנו שהיו כאן)" : "");
+  }
+
+  function renderPhotos(p) {
+    const box = $("place-photos");
+    const urls = (Array.isArray(p.photos) ? p.photos : []).map(window.MDB.photoUrl).filter(Boolean);
+    box.replaceChildren(...urls.map((u, i) =>
+      el("a", { attrs: { href: u, target: "_blank", rel: "noopener noreferrer" } }, [
+        el("img", { attrs: { src: u, alt: "תמונה " + (i + 1) + " של " + p.name, loading: "lazy" } })
+      ])));
+    box.hidden = urls.length === 0;
+  }
+
+  // Approved visitor comments, each with its date.
+  let commentsFor = null;
+  async function renderComments(p) {
+    const box = $("place-comments");
+    box.hidden = true;
+    commentsFor = p.id;
+    if (!state.live) return;
+    try {
+      const rows = await window.MDB.loadComments(p.id);
+      if (commentsFor !== p.id || !rows.length) return; // another place was opened meanwhile
+      box.replaceChildren(
+        el("h3", { class: "amenities-title", text: "מה כתבו מבקרות" }),
+        ...rows.map(r => el("div", { class: "comment" }, [
+          el("p", { text: r.comment }),
+          el("p", { class: "hint", text: [formatDate(r.created_at), hearts(r.rating)].filter(Boolean).join(" · ") })
+        ])));
+      box.hidden = false;
+    } catch (e) { console.warn(e); }
+  }
+
+  $("btn-report").addEventListener("click", () => {
+    const p = beenHerePlace;
+    if (!p) return;
+    window.MReport.open(p, async hasComment => {
+      try {
+        const fresh = await window.MDB.loadPlace(p.id);
+        if (fresh) Object.assign(p, clean(fresh));
+      } catch (e) { console.warn(e); } // saved anyway; the next page load shows it
+      render({ fit: false });
+      openPlace(p, lastOpener);
+      $("been-here-msg").textContent = "תודה! העדכון נשמר." + (hasComment ? " הטקסט יופיע אחרי בדיקה." : "");
+    });
+  });
+
+  // "I've been here": once per place per day on this device (kept only in this browser).
+  const VISIT_KEY = id => "menikot-visited-" + id;
+  function todayIso() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  let beenHerePlace = null;
+  function setupBeenHere(p) {
+    const canVisit = state.live && UUID.test(String(p.id));
+    $("been-here").hidden = !canVisit;
+    if (!canVisit) return;
+    beenHerePlace = p;
+    let already = false;
+    try { already = localStorage.getItem(VISIT_KEY(p.id)) === todayIso(); } catch (e) { /* private mode */ }
+    $("btn-been-here").disabled = already;
+    $("been-here-msg").textContent = already ? "תודה! כבר סימנת היום." : "";
+  }
+  $("btn-been-here").addEventListener("click", async () => {
+    const p = beenHerePlace;
+    if (!p) return;
+    const btn = $("btn-been-here");
+    btn.disabled = true;
+    try {
+      const d = await window.MDB.markVisited(p.id);
+      if (!d) throw new Error("not updated");
+      p.last_used = d;
+      p.visit_count = (Number(p.visit_count) || 0) + 1;
+      try { localStorage.setItem(VISIT_KEY(p.id), todayIso()); } catch (e) { /* ignore */ }
+      openPlace(p, lastOpener); // refresh the "last used" line
+      $("been-here-msg").textContent = "תודה! עדכנו את תאריך השימוש האחרון.";
+    } catch (e) {
+      console.warn(e);
+      btn.disabled = false;
+      $("been-here-msg").textContent = "לא הצלחנו לעדכן כרגע. נסו שוב בעוד רגע.";
+    }
+  });
 
   const dialog = $("place-dialog");
   dialog.addEventListener("click", e => {

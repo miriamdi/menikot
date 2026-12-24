@@ -3,9 +3,6 @@
 A mobile-first, Hebrew (RTL) map of breastfeeding rooms in Israel.
 Plain HTML/CSS/JavaScript – no build step.
 
-> **Stage 1:** all places in `data/places.json` are **fake sample data**.
-> They are removed in stage 5.
-
 ## Files
 
 | Path | What it is |
@@ -16,6 +13,9 @@ Plain HTML/CSS/JavaScript – no build step.
 | `js/util.js` | Small helpers (safe text insertion, search, distances) |
 | `js/db.js` | Loads places from the database, or from the saved copy if it's down |
 | `js/app.js` | Map, list, search, filters, "near me", place details |
+| `js/addplace.js` | "Add a place" form (new places wait for approval) |
+| `js/report.js` | "Rate / something changed" form for existing places |
+| `supabase/*.sql` | Database setup; run in order: `setup.sql`, `002`, `003` |
 | `data/places.json` | Saved copy of approved places (fallback) |
 | `assets/` | Logo, icons, social-sharing image |
 | `vendor/` | Copies of Leaflet 1.9.4 and Leaflet.markercluster 1.5.3 (with their licences) |
@@ -34,6 +34,15 @@ The page loads data files, so it must be opened through a small local web server
    at the top-left of the panel that opens (or press **Ctrl+Shift+M**).
    Choose e.g. "iPhone 12 Pro" from the list at the top.
 5. To stop the server: click in the terminal and press **Ctrl+C**.
+
+## Approving what visitors send
+
+In Supabase → **Table Editor**:
+
+- New places: `places` → set `status` to `approved` (it needs `lat` and `lng` to appear on the map).
+- Comments: `place_reports` → set `comment_status` to `approved`.
+- Ratings and yes/no changes go live immediately. Each one is a dated row in
+  `place_reports`; its `changes` column keeps the old value, in case you want to undo it.
 
 ## Changing the site address
 

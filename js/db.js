@@ -7,8 +7,13 @@
   const PUBLIC_COLUMNS = [
     "id", "name", "city", "address", "floor_directions", "opening_hours", "notes",
     "lat", "lng", "changing_table", "private_space", "accessible", "fathers_welcome",
-    "sink", "seating", "last_verified"
+    "sink", "seating", "last_verified",
+    "has_lock", "needs_key", "seating_type", "cleanliness", "rating", "photos", "last_used", "visit_count",
+    "experience", "rating_avg", "rating_count", "info_updated_at"
   ].join(",");
+
+  const PHOTO_BUCKET = "place-photos";
+  const PHOTO_PATH = /^uploads\/[0-9a-f-]{36}\.jpg$/;
 
   function hasSupabase() {
     return Boolean(C.SUPABASE_URL && C.SUPABASE_ANON_KEY);
@@ -62,5 +67,84 @@
     };
   }
 
-  window.MDB = { loadPlaces, hasSupabase };
+  function base() { return C.SUPABASE_URL.replace(/\/$/, ""); }
+  function authHeaders(extra) {
+    return Object.assign({ apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + C.SUPABASE_ANON_KEY }, extra || {});
+  }
+
+  /** Upload one JPEG Blob. Returns its storage path (uploads/<uuid>.jpg). */
+  async function uploadPhoto(blob) {
+    const path = "uploads/" + crypto.randomUUID() + ".jpg";
+    const res = await fetchWithTimeout(base() + "/storage/v1/object/" + PHOTO_BUCKET + "/" + path, {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "image/jpeg", "x-upsert": "false" }),
+      body: blob
+    }, 60000);
+    if (!res.ok) throw new Error("Photo upload HTTP " + res.status);
+    return path;
+  }
+
+  /** Public URL for a stored photo path, or null if the path isn't one we generate. */
+  function photoUrl(path) {
+    if (!hasSupabase() || typeof path !== "string" || !PHOTO_PATH.test(path)) return null;
+    return base() + "/storage/v1/object/public/" + PHOTO_BUCKET + "/" + path;
+  }
+
+  /** Suggest a new place. The database always saves it as "pending". */
+  async function submitPlace(place) {
+    const res = await fetchWithTimeout(base() + "/rest/v1/places", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
+      body: JSON.stringify(place)
+    }, 15000);
+    if (!res.ok) throw new Error("Submit HTTP " + res.status + " " + (await res.text()).slice(0, 300));
+  }
+
+  /** "I've been here": sets last_used to today. Returns the new date (YYYY-MM-DD) or null. */
+  async function markVisited(id) {
+    const res = await fetchWithTimeout(base() + "/rest/v1/rpc/mark_visited", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ p_id: id })
+    }, 10000);
+    if (!res.ok) throw new Error("Visit HTTP " + res.status);
+    return res.json();
+  }
+
+  /**
+   * Rate a place and/or change its details. `report` keys are column names
+   * (rating, comment, needs_key...); leave out whatever wasn't answered.
+   * Returns the saved date, or null if the place isn't public.
+   */
+  async function reportPlace(id, report) {
+    const body = { p_id: id };
+    for (const [k, v] of Object.entries(report)) body["p_" + k] = v;
+    const res = await fetchWithTimeout(base() + "/rest/v1/rpc/report_place", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(body)
+    }, 15000);
+    if (!res.ok) throw new Error("Report HTTP " + res.status + " " + (await res.text()).slice(0, 300));
+    return res.json();
+  }
+
+  async function getRows(query) {
+    const res = await fetchWithTimeout(base() + "/rest/v1/" + query, { headers: authHeaders() }, 8000);
+    if (!res.ok) throw new Error("Read HTTP " + res.status);
+    return res.json();
+  }
+
+  /** Fresh copy of one place, or null. */
+  async function loadPlace(id) {
+    const rows = await getRows("places?select=" + PUBLIC_COLUMNS + "&id=eq." + encodeURIComponent(id));
+    return rows[0] || null;
+  }
+
+  /** Latest approved comments for a place: [{ created_at, rating, comment }]. */
+  function loadComments(id) {
+    return getRows("place_reports?select=created_at,rating,comment&comment_status=eq.approved&comment=not.is.null" +
+      "&order=created_at.desc&limit=10&place_id=eq." + encodeURIComponent(id));
+  }
+
+  window.MDB = { loadPlaces, loadPlace, loadComments, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, reportPlace };
 })();

@@ -61,6 +61,7 @@
     { key: "private_space",   label: "חדר פרטי",       filter: true },
     { key: "accessible",      label: "נגיש",           filter: true },
     { key: "fathers_welcome", label: "מתאים גם לאבות", filter: true },
+    { key: "has_lock",        label: "דלת ננעלת" },
     { key: "sink",            label: "כיור" },
     { key: "seating",         label: "כורסה / מושב" }
   ];
@@ -77,5 +78,23 @@
       lat >= 29 && lat <= 33.5 && lng >= 34 && lng <= 36;
   }
 
-  window.M = { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, triState, isValidCoord };
+  const SEATING = { couch: "ספה", armchair: "כורסה", chair: "כיסא", none: "אין מושב" };
+  const CLEAN = { 3: "נקי", 2: "ככה ככה", 1: "לא נקי" };
+
+  /** "♥♥♥♡♡" for 1–5, or null. */
+  function hearts(n) {
+    n = Number(n);
+    if (!Number.isInteger(n) || n < 1 || n > 5) return null;
+    return "♥".repeat(n) + "♡".repeat(5 - n);
+  }
+
+  /** The rating to show: the average of all ratings, or the one given when the place was added. */
+  function ratingOf(p) {
+    const avg = Number(p.rating_avg) || Number(p.rating) || null;
+    const count = Number(p.rating_count) || (avg ? 1 : 0);
+    return { hearts: avg ? hearts(Math.round(avg)) : null, avg, count };
+  }
+
+  window.M = { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, triState, isValidCoord,
+               SEATING, CLEAN, hearts, ratingOf };
 })();
