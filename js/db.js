@@ -5,11 +5,12 @@
   const C = window.MENIKOT_CONFIG;
 
   const PUBLIC_COLUMNS = [
-    "id", "name", "city", "address", "floor_directions", "opening_hours", "notes",
-    "lat", "lng", "changing_table", "private_space", "accessible", "fathers_welcome",
-    "sink", "seating", "last_verified",
+    "id", "name", "city", "address", "floor_directions", "notes",
+    "lat", "lng", "changing_table", "private_space", "accessible",
+    "sink", "seating",
     "has_lock", "needs_key", "seating_type", "cleanliness", "rating", "photos", "last_used", "visit_count",
-    "experience", "rating_avg", "rating_count", "info_updated_at"
+    "experience", "rating_avg", "rating_count", "info_updated_at",
+    "created_at", "uploaded_by"
   ].join(",");
 
   const PHOTO_BUCKET = "place-photos";

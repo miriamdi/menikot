@@ -62,7 +62,8 @@
       <button type="button" class="chip" data-filter="changing_table" aria-pressed="false">שידת החתלה</button>
       <button type="button" class="chip" data-filter="private_space" aria-pressed="false">חדר פרטי</button>
       <button type="button" class="chip" data-filter="accessible" aria-pressed="false">נגיש</button>
-      <button type="button" class="chip" data-filter="fathers_welcome" aria-pressed="false">מתאים גם לאבות</button>
+      <button type="button" class="chip" data-filter="is_clean" aria-pressed="false">נקי</button>
+      <button type="button" class="chip" data-filter="top_rated" aria-pressed="false">דירוג 4 ומעלה</button>
     </div>
     <p id="result-count" class="result-count" aria-live="polite"></p>
   </section>
@@ -100,13 +101,16 @@
     <div class="sheet-inner">
       <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
       <h2 id="place-title" class="place-title"></h2>
-      <p id="place-sample" class="sample-tag" hidden>מקום בדוי – נתוני דוגמה לבדיקה בלבד</p>
-      <p id="place-rating" class="hearts" hidden></p>
+      <div class="place-score">
+        <p id="place-rating" class="hearts"></p>
+        <p id="place-clean" class="clean-badge"></p>
+      </div>
+      <div id="place-about" class="place-about" hidden></div>
+      <div id="place-comments" class="comments" hidden></div>
       <div id="place-photos" class="photos" hidden></div>
       <dl id="place-fields" class="fields"></dl>
       <h3 class="amenities-title">מאפיינים</h3>
       <ul id="place-amenities" class="amenities"></ul>
-      <div id="place-comments" class="comments" hidden></div>
       <div id="been-here" class="been-here" hidden>
         <button type="button" id="btn-been-here" class="btn btn-been">
           הייתי כאן היום
@@ -265,6 +269,7 @@
             <input type="radio" id="rp-r1" name="rating" value="1"><label for="rp-r1" title="גרוע">♥<span class="visually-hidden">לב אחד – גרוע</span></label>
           </div>
         </fieldset>
+        <div id="rp-clean"></div>
         <details id="rp-changes" class="rp-changes">
           <summary>משהו השתנה? עדכון פרטים</summary>
           <div id="rp-change-list" class="rp-change-list"></div>

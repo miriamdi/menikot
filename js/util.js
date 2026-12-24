@@ -60,7 +60,6 @@
     { key: "changing_table",  label: "שידת החתלה",     filter: true },
     { key: "private_space",   label: "חדר פרטי",       filter: true },
     { key: "accessible",      label: "נגיש",           filter: true },
-    { key: "fathers_welcome", label: "מתאים גם לאבות", filter: true },
     { key: "has_lock",        label: "דלת ננעלת" },
     { key: "sink",            label: "כיור" },
     { key: "seating",         label: "כורסה / מושב" }

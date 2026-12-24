@@ -49,7 +49,9 @@
     showError("");
     $("rp-place").textContent = p.name;
     $("rp-changes").open = false;
-    $("rp-change-list").replaceChildren(...CHANGES.map(changeRow));
+    // cleanliness matters most, so it is always visible next to the rating
+    $("rp-clean").replaceChildren(changeRow(CHANGES.find(c => c.key === "cleanliness")));
+    $("rp-change-list").replaceChildren(...CHANGES.filter(c => c.key !== "cleanliness").map(changeRow));
     $("rp-submit").disabled = false;
     dlg.showModal();
     dlg.querySelector(".sheet-close").focus();

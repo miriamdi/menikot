@@ -100,12 +100,17 @@
   }
 
   // ------------------------------------------------------- filter & render
+  const FILTERS = {
+    is_clean: p => p.cleanliness === 3,
+    top_rated: p => ratingOf(p).avg >= 4
+  };
+
   function applyFilters() {
     const q = normalize(state.query);
     const words = q ? q.split(" ") : [];
     let list = state.places.filter(p =>
       words.every(w => p._search.includes(w)) &&
-      [...state.filters].every(key => p[key] === true)
+      [...state.filters].every(key => (FILTERS[key] ? FILTERS[key](p) : p[key] === true))
     );
     if (state.userPos) {
       list.forEach(p => { p._dist = distanceKm(state.userPos, p); });
@@ -146,6 +151,7 @@
     const meta = [p.city, p._dist != null ? formatDistance(p._dist) : null].filter(Boolean).join(" · ");
     const tags = AMENITIES.filter(a => a.filter && p[a.key] === true)
       .map(a => el("span", { class: "tag", text: a.label }));
+    if (CLEAN[p.cleanliness]) tags.unshift(el("span", { class: "tag clean-badge " + cleanClass(p), text: CLEAN[p.cleanliness] }));
     const rate = ratingOf(p);
     const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
       el("span", { class: "card-title", text: p.name }),
@@ -168,24 +174,27 @@
     return el("div", {}, [el("dt", { text: label }), dd]);
   }
 
+  /** Street, number and city. Addresses typed with a comma already include the city. */
+  function fullAddress(p) {
+    if (!p.address) return p.city;
+    return p.address.includes(",") || !p.city ? p.address : p.address + ", " + p.city;
+  }
+
+  const cleanClass = p => (CLEAN[p.cleanliness] ? "clean-" + p.cleanliness : "is-empty");
+
   function openPlace(p, opener) {
     lastOpener = opener || document.activeElement;
     $("place-title").textContent = p.name;
-    $("place-sample").hidden = !state.isSample;
     $("place-fields").replaceChildren(
-      field("עיר", p.city),
-      field("כתובת", p.address),
+      field("כתובת", fullAddress(p)),
       field("קומה / איך מגיעים", p.floor_directions),
-      field("שעות פתיחה", p.opening_hours),
-      field("הסבר", p.notes),
-      ...(p.experience ? [field("איך הייתה החוויה", p.experience)] : []),
       field("על מה יושבים", SEATING[p.seating_type] || null),
-      field("ניקיון", CLEAN[p.cleanliness] || null),
       field("מפתח", p.needs_key === true ? "צריך לבקש מפתח או אישור"
         : p.needs_key === false ? "לא צריך מפתח" : null),
+      field("נוסף בתאריך", formatDate(p.created_at)),
+      ...(p.uploaded_by ? [field("הועלה על ידי", p.uploaded_by)] : []),
       field("שימוש אחרון", lastUsedText(p)),
       field("עודכן על ידי מבקרות", formatDate(p.info_updated_at)),
-      field("נבדק לאחרונה", formatDate(p.last_verified)),
       ...(p._dist != null ? [field("מרחק ממך", formatDistance(p._dist))] : [])
     );
     $("place-amenities").replaceChildren(...AMENITIES.map(a => {
@@ -197,9 +206,16 @@
     }));
     const rate = ratingOf(p);
     const rEl = $("place-rating");
-    rEl.hidden = !rate.hearts;
-    rEl.textContent = rate.hearts ? rate.hearts + " " + rate.avg + (rate.count > 1 ? " (" + rate.count + " דירוגים)" : "") : "";
+    rEl.classList.toggle("is-empty", !rate.hearts);
+    rEl.textContent = rate.hearts ? rate.hearts + " " + rate.avg + (rate.count > 1 ? " (" + rate.count + " דירוגים)" : "") : "עדיין אין דירוג";
     if (rate.hearts) rEl.setAttribute("aria-label", "דירוג " + rate.avg + " מתוך 5");
+    else rEl.removeAttribute("aria-label");
+    const cEl = $("place-clean");
+    cEl.className = "clean-badge " + cleanClass(p);
+    cEl.textContent = "ניקיון: " + (CLEAN[p.cleanliness] || UNKNOWN);
+    const about = [p.notes, p.experience].filter(Boolean);
+    $("place-about").replaceChildren(...about.map(t => el("p", { text: t })));
+    $("place-about").hidden = !about.length;
     renderComments(p);
     renderPhotos(p);
     setupBeenHere(p);

@@ -175,7 +175,6 @@ body {
 .sheet-inner { position: relative; padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; max-height: 88dvh; }
 .sheet-close { position: absolute; top: 8px; inset-inline-end: 8px; }
 .place-title { margin: 4px 0 6px; padding-inline-end: 48px; font-size: 1.3rem; color: var(--primary); }
-.sample-tag { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-text); font-size: .88rem; font-weight: 600; }
 .fields { margin: 0; display: grid; gap: 10px; }
 .fields div { display: grid; gap: 1px; }
 .fields dt { font-size: .85rem; color: var(--muted); }
@@ -229,7 +228,15 @@ body {
 
 /* ---------- hearts ---------- */
 .hearts, .card-hearts { color: var(--primary); letter-spacing: .12em; }
-.hearts { margin: 0 0 10px; font-size: 1.3rem; }
+.hearts { margin: 0; font-size: 1.3rem; }
+.hearts.is-empty { font-size: .95rem; letter-spacing: normal; color: var(--muted); }
+.place-score { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; }
+.clean-badge { margin: 0; padding: 3px 12px; border-radius: 999px; font-size: .92rem; font-weight: 600; background: #F1ECE6; color: #5B4F48; }
+.clean-badge.clean-3 { background: #DDEBDD; color: #24502F; }
+.clean-badge.clean-2 { background: #FFF0CC; color: #5A4300; }
+.clean-badge.clean-1 { background: #FDE2E6; color: #7A1E35; }
+.place-about { margin: 0 0 14px; }
+.place-about p { margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere; }
 .card-hearts { display: block; font-size: .95rem; margin-top: 2px; }
 
 /* ---------- photos in place details ---------- */
