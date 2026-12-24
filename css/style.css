@@ -142,10 +142,9 @@ button, input, textarea { letter-spacing: inherit; }
 .site-credit a { color: inherit; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
 .site-credit a:hover { color: var(--primary); }
 .site-credit-heart { color: var(--primary); }
-.site-credit .fb-link { display: inline-flex; align-items: center; gap: 6px; border-bottom: 0; }
+.site-credit .fb-link { display: flex; flex-basis: 100%; align-items: center; justify-content: center; gap: 6px; min-height: 32px; border-bottom: 0; }
 .fb-link svg { width: 18px; height: 18px; flex: none; fill: #1877F2; }
 .fb-link span { border-bottom: 1px solid currentColor; }
-@media (max-width: 899px) { .site-credit .fb-link { flex-basis: 100%; justify-content: center; min-height: 32px; } }
 
 /* ---------- bottom bar (thumb zone) ---------- */
 .bottom-bar {
@@ -221,7 +220,7 @@ button, input, textarea { letter-spacing: inherit; }
   .layout[data-view] .map-panel { display: block; grid-area: 4 / 2 / 6 / 3; border-inline-start: 1px solid var(--border); }
   .site-credit { grid-area: 6 / 1 / 7 / -1; }
   /* only "near me" remains, floating over the map's bottom-left corner */
-  .bottom-bar { position: fixed; display: block; inset-inline-start: auto; inset-inline-end: 24px; bottom: 60px; padding: 0; border: 0; background: transparent; }
+  .bottom-bar { position: fixed; display: block; inset-inline-start: auto; inset-inline-end: 24px; bottom: 92px; padding: 0; border: 0; background: transparent; }
   .bottom-bar #view-map, .bottom-bar #view-list { display: none; }
   .bottom-bar .bar-btn-primary { padding: 0 22px; box-shadow: var(--shadow); }
   .sheet { margin: auto; max-width: 540px; border-radius: 12px; }
