@@ -1,0 +1,281 @@
+// מניקות – public map & list
+(function () {
+  "use strict";
+  const { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, triState, isValidCoord } = window.M;
+
+  const ISRAEL_BOUNDS = [[29.45, 34.25], [33.35, 35.9]];
+  const $ = id => document.getElementById(id);
+
+  const state = {
+    places: [],          // all loaded places (cleaned)
+    visible: [],         // after search + filters
+    query: "",
+    filters: new Set(),
+    userPos: null,       // {lat,lng} – kept in memory only, never stored or sent
+    isSample: false
+  };
+
+  // ------------------------------------------------------------------ map
+  const map = L.map("map", { zoomControl: true, minZoom: 6, maxBounds: [[27.5, 32.5], [35, 37.5]] });
+  map.fitBounds(ISRAEL_BOUNDS);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+
+  const PIN_SVG =
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#8F3E2A" stroke="#fff" stroke-width="2" d="M24 3C14.9 3 7.5 10.2 7.5 19.2c0 11.9 14.4 24.6 15 25.1a2.3 2.3 0 0 0 3 0c.6-.5 15-13.2 15-25.1C40.5 10.2 33.1 3 24 3z"/>' +
+    '<path fill="#FFF8EE" d="M24 9.5c-.5 0-8 8.6-8 13.5a8 8 0 0 0 16 0c0-4.9-7.5-13.5-8-13.5z"/></svg>';
+  const pinIcon = L.divIcon({ className: "pin-icon", html: PIN_SVG, iconSize: [36, 44], iconAnchor: [18, 43] });
+
+  const cluster = L.markerClusterGroup({
+    showCoverageOnHover: false,
+    maxClusterRadius: 50,
+    spiderfyOnMaxZoom: true,
+    iconCreateFunction: c => L.divIcon({
+      className: "marker-cluster-custom",
+      html: "<div>" + Number(c.getChildCount()) + "</div>",
+      iconSize: [46, 46]
+    })
+  });
+  map.addLayer(cluster);
+
+  const markers = new Map(); // place.id -> marker
+  let userMarker = null;
+
+  // ------------------------------------------------------------- loading
+  function clean(p) {
+    const lat = Number(p.lat), lng = Number(p.lng);
+    if (!p || !p.id || !p.name || !isValidCoord(lat, lng)) return null;
+    const out = Object.assign({}, p, { lat, lng });
+    out._search = normalize([p.name, p.city, p.address].join(" "));
+    return out;
+  }
+
+  function showNotice(text, isError) {
+    const n = $("notice");
+    n.textContent = text;
+    n.classList.toggle("is-error", Boolean(isError));
+    n.hidden = !text;
+  }
+
+  let alertTimer = null;
+  function showAlert(text) {
+    const a = $("alert");
+    a.textContent = text;
+    a.hidden = false;
+    clearTimeout(alertTimer);
+    alertTimer = setTimeout(() => { a.hidden = true; }, 9000);
+  }
+
+  async function init() {
+    try {
+      const res = await window.MDB.loadPlaces();
+      state.places = res.places.map(clean).filter(Boolean);
+      state.isSample = res.isSample;
+      const notes = [];
+      if (res.isSample) notes.push("⚠️ שימו לב: כל המקומות כאן בדויים – נתוני דוגמה לבדיקת האתר בלבד.");
+      if (res.source === "fallback") {
+        const d = formatDate(res.exportedAt);
+        notes.push("המאגר אינו זמין כרגע, ולכן מוצגת רשימה שמורה" + (d ? " (מעודכנת ל-" + d + ")" : "") +
+          ". ייתכן שחסרים בה מקומות חדשים. נסו שוב מאוחר יותר.");
+      }
+      showNotice(notes.join(" "));
+      state.places.forEach(p => {
+        const m = L.marker([p.lat, p.lng], { icon: pinIcon, title: p.name, alt: p.name, keyboard: true });
+        m.on("click", () => openPlace(p, null));
+        markers.set(p.id, m);
+      });
+      render({ fit: false });
+    } catch (e) {
+      console.error(e);
+      showNotice("מצטערות, לא הצלחנו לטעון את רשימת המקומות כרגע. בדקו את החיבור לאינטרנט ונסו לרענן את העמוד.", true);
+      $("result-count").textContent = "";
+    }
+  }
+
+  // ------------------------------------------------------- filter & render
+  function applyFilters() {
+    const q = normalize(state.query);
+    const words = q ? q.split(" ") : [];
+    let list = state.places.filter(p =>
+      words.every(w => p._search.includes(w)) &&
+      [...state.filters].every(key => p[key] === true)
+    );
+    if (state.userPos) {
+      list.forEach(p => { p._dist = distanceKm(state.userPos, p); });
+      list.sort((a, b) => a._dist - b._dist);
+    } else {
+      list.forEach(p => { delete p._dist; });
+      list.sort((a, b) => (a.city || "").localeCompare(b.city || "", "he") || a.name.localeCompare(b.name, "he"));
+    }
+    state.visible = list;
+  }
+
+  function render(opts) {
+    applyFilters();
+    const list = state.visible;
+
+    // markers
+    cluster.clearLayers();
+    cluster.addLayers(list.map(p => markers.get(p.id)));
+
+    // list
+    const ul = $("place-list");
+    ul.replaceChildren(...list.map(placeCard));
+    $("list-empty").hidden = list.length > 0;
+
+    // count (announced to screen readers)
+    const total = state.places.length;
+    $("result-count").textContent = list.length === total
+      ? total + " מקומות" + (state.userPos ? ", ממוינים לפי מרחק ממך" : "")
+      : "נמצאו " + list.length + " מתוך " + total + " מקומות";
+
+    if (opts && opts.fit && list.length) {
+      if (list.length === 1) map.setView([list[0].lat, list[0].lng], 15);
+      else map.fitBounds(L.latLngBounds(list.map(p => [p.lat, p.lng])), { padding: [40, 40], maxZoom: 15 });
+    }
+  }
+
+  function placeCard(p) {
+    const meta = [p.city, p._dist != null ? formatDistance(p._dist) : null].filter(Boolean).join(" · ");
+    const tags = AMENITIES.filter(a => a.filter && p[a.key] === true)
+      .map(a => el("span", { class: "tag", text: a.label }));
+    const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
+      el("span", { class: "card-title", text: p.name }),
+      meta ? el("span", { class: "card-meta", text: meta }) : null,
+      tags.length ? el("span", { class: "card-tags" }, tags) : null
+    ]);
+    btn.addEventListener("click", () => openPlace(p, btn));
+    return el("li", {}, [btn]);
+  }
+
+  // ------------------------------------------------------------- details
+  let lastOpener = null;
+
+  function field(label, value) {
+    const dd = value
+      ? el("dd", { text: value })
+      : el("dd", { class: "unknown", text: UNKNOWN });
+    return el("div", {}, [el("dt", { text: label }), dd]);
+  }
+
+  function openPlace(p, opener) {
+    lastOpener = opener || document.activeElement;
+    $("place-title").textContent = p.name;
+    $("place-sample").hidden = !state.isSample;
+    $("place-fields").replaceChildren(
+      field("עיר", p.city),
+      field("כתובת", p.address),
+      field("קומה / איך מגיעים", p.floor_directions),
+      field("שעות פתיחה", p.opening_hours),
+      field("הערות", p.notes),
+      field("נבדק לאחרונה", formatDate(p.last_verified)),
+      ...(p._dist != null ? [field("מרחק ממך", formatDistance(p._dist))] : [])
+    );
+    $("place-amenities").replaceChildren(...AMENITIES.map(a => {
+      const s = triState(p[a.key]);
+      return el("li", { class: s.cls }, [
+        el("span", { text: s.icon, attrs: { "aria-hidden": "true" } }),
+        el("span", { text: a.label + ": " + s.text })
+      ]);
+    }));
+    const ll = Number(p.lat).toFixed(6) + "," + Number(p.lng).toFixed(6); // numbers only – safe in a URL
+    $("btn-waze").href = "https://waze.com/ul?ll=" + ll + "&navigate=yes";
+    $("btn-gmaps").href = "https://www.google.com/maps/dir/?api=1&destination=" + ll;
+    const dlg = $("place-dialog");
+    if (!dlg.open) dlg.showModal();
+    dlg.querySelector(".sheet-close").focus();
+  }
+
+  const dialog = $("place-dialog");
+  dialog.addEventListener("click", e => {
+    if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    if (lastOpener && document.contains(lastOpener) && lastOpener.focus) lastOpener.focus();
+  });
+
+  // ---------------------------------------------------------- search
+  const input = $("search-input");
+  let debounce = null;
+  input.addEventListener("input", () => {
+    $("search-clear").hidden = !input.value;
+    clearTimeout(debounce);
+    debounce = setTimeout(() => { state.query = input.value; render({ fit: false }); }, 200);
+  });
+  $("search-form").addEventListener("submit", e => {
+    e.preventDefault();
+    clearTimeout(debounce);
+    state.query = input.value;
+    render({ fit: true });
+    input.blur(); // close the phone keyboard
+  });
+  $("search-clear").addEventListener("click", () => {
+    input.value = "";
+    state.query = "";
+    $("search-clear").hidden = true;
+    render({ fit: false });
+    input.focus();
+  });
+
+  // ---------------------------------------------------------- filters
+  document.querySelectorAll(".chip[data-filter]").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const key = chip.dataset.filter;
+      const on = !state.filters.has(key);
+      on ? state.filters.add(key) : state.filters.delete(key);
+      chip.setAttribute("aria-pressed", String(on));
+      render({ fit: false });
+    });
+  });
+
+  // ---------------------------------------------------------- view toggle
+  function setView(v) {
+    document.querySelector(".layout").dataset.view = v;
+    $("view-map").setAttribute("aria-pressed", String(v === "map"));
+    $("view-list").setAttribute("aria-pressed", String(v === "list"));
+    if (v === "map") setTimeout(() => map.invalidateSize(), 0);
+  }
+  $("view-map").addEventListener("click", () => setView("map"));
+  $("view-list").addEventListener("click", () => setView("list"));
+
+  // ---------------------------------------------------------- near me
+  // Location is requested only when this button is tapped, used in memory
+  // to sort and centre the map, and never stored or sent anywhere.
+  const nearBtn = $("near-me");
+  nearBtn.addEventListener("click", () => {
+    if (!("geolocation" in navigator)) {
+      showAlert("הדפדפן הזה לא תומך באיתור מיקום. אפשר לחפש לפי עיר.");
+      return;
+    }
+    nearBtn.setAttribute("aria-busy", "true");
+    navigator.geolocation.getCurrentPosition(pos => {
+      nearBtn.removeAttribute("aria-busy");
+      $("alert").hidden = true;
+      state.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (userMarker) userMarker.remove();
+      userMarker = L.marker([state.userPos.lat, state.userPos.lng], {
+        icon: L.divIcon({ className: "", html: '<div class="user-dot"></div>', iconSize: [18, 18] }),
+        title: "המיקום שלך", alt: "המיקום שלך", interactive: false, keyboard: false
+      }).addTo(map);
+      render({ fit: false });
+      const nearest = state.visible.slice(0, 3);
+      if (nearest.length) {
+        const b = L.latLngBounds([[state.userPos.lat, state.userPos.lng]].concat(nearest.map(p => [p.lat, p.lng])));
+        map.fitBounds(b, { padding: [50, 50], maxZoom: 15 });
+      } else {
+        map.setView([state.userPos.lat, state.userPos.lng], 13);
+      }
+    }, err => {
+      nearBtn.removeAttribute("aria-busy");
+      const msg = err.code === 1
+        ? "לא ניתנה הרשאה למיקום. אפשר לאשר אותה בהגדרות הדפדפן, או לחפש לפי עיר."
+        : "לא הצלחנו לאתר את המיקום כרגע. נסו שוב, או חפשו לפי עיר.";
+      showAlert(msg);
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+  });
+
+  init();
+})();

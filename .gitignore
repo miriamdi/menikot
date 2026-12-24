@@ -1,0 +1,9 @@
+# Raw lists with possible personal details - never commit
+private/
+# Geocoding cache and editor/OS junk
+scripts/.cache/
+.DS_Store
+Thumbs.db
+.vscode/
+.env
+*.local
