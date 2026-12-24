@@ -204,8 +204,6 @@
     cEl.className = "clean-badge " + cleanClass(p);
     cEl.textContent = "ניקיון: " + (CLEAN[p.cleanliness] || UNKNOWN);
     showViews(p);
-    $("place-about").replaceChildren(...(p.notes ? [el("p", { text: p.notes })] : []));
-    $("place-about").hidden = !p.notes;
     renderComments(p);
     renderPhotos(p);
     setupBeenHere(p);
@@ -268,12 +266,13 @@
     box.hidden = urls.length === 0;
   }
 
-  // Visitor comments, newest first, each with its date. The last one is what
-  // whoever added the place wrote about her visit (dated when it was added).
+  // Visitor comments, newest first, each with its date. The last ones are what
+  // whoever added the place wrote: the description and her impression (dated when it was added).
   let commentsFor = null;
   async function renderComments(p) {
     const box = $("place-comments");
-    const first = p.experience ? [{ comment: p.experience, created_at: p.created_at, rating: p.rating }] : [];
+    const first = [p.notes, p.experience].filter(Boolean).map((comment, i) =>
+      ({ comment, created_at: p.created_at, rating: i === 0 ? p.rating : null })); // her rating once
     const draw = rows => {
       box.replaceChildren(
         el("h3", { class: "amenities-title", text: "מה כתבו מבקרות" }),

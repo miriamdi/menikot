@@ -251,9 +251,7 @@ button, input, textarea { letter-spacing: inherit; }
 .place-address { margin: 0; }
 .place-floor { margin: 2px 0 0; font-size: .93rem; color: var(--muted); }
 .place-line { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
-.place-about { margin: 0 0 14px; }
-.place-about p { margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere; }
-.place-about p, .comment p:not(.comment-meta) { color: var(--comment); }
+.comment p:not(.comment-meta) { color: var(--comment); }
 .card-hearts { display: block; font-size: .85rem; margin-top: 4px; }
 
 /* ---------- photos in place details ---------- */
