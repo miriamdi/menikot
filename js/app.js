@@ -197,7 +197,7 @@
     const rate = ratingOf(p);
     const rEl = $("place-rating");
     rEl.classList.toggle("is-empty", !rate.hearts);
-    rEl.replaceChildren(...(rate.hearts ? [rate.hearts + " " + rate.avg, raters(rate)] : ["עדיין אין דירוגים"]));
+    rEl.replaceChildren(...(rate.hearts ? [rate.hearts, raters(rate)] : ["עדיין אין דירוגים"]));
     if (rate.hearts) rEl.setAttribute("aria-label", "דירוג " + rate.avg + " מתוך 5, " + ratingsText(rate));
     else rEl.removeAttribute("aria-label");
     rate.hearts ? rEl.setAttribute("role", "img") : rEl.removeAttribute("role");
@@ -216,8 +216,8 @@
     dlg.querySelector(".sheet-close").focus();
   }
 
-  /** How many women rated, e.g. "👩‍🍼 3". The words are in the aria-label next to it. */
-  const raters = rate => el("span", { class: "raters", text: "👩‍🍼 " + rate.count });
+  /** How many women rated, e.g. "(3)". The words are in the aria-label next to it. */
+  const raters = rate => el("span", { class: "raters", text: "(" + rate.count + ")" });
   const ratingsText = rate => countText(rate.count, "דירוג אחד", "דירוגים");
 
   /** Only what is known, each once: [good?, text]. */

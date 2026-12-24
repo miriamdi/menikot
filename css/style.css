@@ -235,7 +235,7 @@ button, input, textarea { letter-spacing: inherit; }
 /* ---------- hearts ---------- */
 .hearts, .card-hearts { color: var(--primary); letter-spacing: .12em; }
 .hearts { margin: 0; font-size: 1.05rem; }
-.raters { margin-inline-start: 10px; letter-spacing: normal; font-size: .95rem; color: var(--muted); white-space: nowrap; }
+.raters { margin-inline-start: 4px; letter-spacing: normal; font-size: .95rem; color: var(--muted); white-space: nowrap; }
 .hearts.is-empty { font-size: .95rem; letter-spacing: normal; color: var(--muted); }
 .place-score { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; }
 .clean-badge { margin: 0; font-size: .95rem; color: var(--muted); }
