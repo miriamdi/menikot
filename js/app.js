@@ -403,7 +403,7 @@
     $("been-here").hidden = !canVisit;
     beenHerePlace = canVisit ? p : null;
     $("been-here-msg").textContent = "";
-    $("btn-tell").hidden = !visitedToday(p); // she can still come back and tell more
+    $("btn-tell").hidden = true; // shown only after tapping "I've been here today"
   }
 
   const visitsInProgress = new Set();
