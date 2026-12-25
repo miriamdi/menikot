@@ -106,7 +106,7 @@ button, input, textarea { letter-spacing: inherit; }
   min-height: 50px; padding: 10px 18px; border-radius: var(--radius);
   font: inherit; font-weight: 600; text-decoration: none; text-align: center; cursor: pointer; border: 1px solid transparent; }
 .btn-primary { background: var(--primary); color: #fff; }
-.btn-secondary:hover, .btn-been:hover:enabled { border-color: var(--primary); }
+.btn-secondary:hover, .btn-been:hover { border-color: var(--primary); }
 .btn-secondary { background: transparent; color: var(--primary); border-color: var(--line); }
 
 /* ---------- layout ---------- */
@@ -267,10 +267,9 @@ button, input, textarea { letter-spacing: inherit; }
 .photos img { display: block; height: 130px; width: auto; max-width: 220px; object-fit: cover; border-radius: var(--radius); }
 
 /* ---------- I've been here ---------- */
-.been-here { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 16px; }
+.been-here { display: grid; gap: 10px; margin: 4px 0 16px; }
 .btn-been { width: 100%; background: transparent; color: var(--primary); border-color: var(--line); }
-.btn-been:disabled { opacity: .6; cursor: default; }
-.been-here-msg { grid-column: 1 / -1; margin: 0; font-size: .92rem; color: var(--text); min-height: 1.2em; }
+.been-here-msg { margin: 0; font-size: .92rem; color: var(--text); min-height: 1.2em; }
 .been-here-msg:empty { display: none; }
 
 

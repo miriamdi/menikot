@@ -251,14 +251,18 @@
 
   const cleanClass = p => (CLEAN[p.cleanliness] ? "clean-" + p.cleanliness : "is-empty");
 
-  function openPlace(p, opener) {
-    lastOpener = opener || document.activeElement;
-    $("place-title").textContent = p.name;
+  function drawDates(p) {
     const updated = updatedOf(p);
     $("place-dates").textContent = [
       formatDate(p.created_at) && "העלאה " + formatDate(p.created_at),
       updated && "עדכון אחרון " + formatDate(updated)
     ].filter(Boolean).join(" · ");
+  }
+
+  function openPlace(p, opener) {
+    lastOpener = opener || document.activeElement;
+    $("place-title").textContent = p.name;
+    drawDates(p);
     $("place-address").textContent = [fullAddress(p), p._dist != null ? formatDistance(p._dist) + " ממך" : null]
       .filter(Boolean).join(" · ");
     $("place-floor").textContent = p.floor_directions || "";
@@ -371,21 +375,8 @@
     } catch (e) { console.warn(e); }
   }
 
-  $("btn-report").addEventListener("click", () => {
-    const p = beenHerePlace;
-    if (!p) return;
-    window.MReport.open(p, async hasComment => {
-      try {
-        const fresh = await window.MDB.loadPlace(p.id);
-        if (fresh) Object.assign(p, clean(fresh));
-      } catch (e) { console.warn(e); } // saved anyway; the next page load shows it
-      render({ fit: false });
-      openPlace(p, lastOpener);
-      $("been-here-msg").textContent = "תודה! העדכון נשמר." + (hasComment ? " הטקסט יופיע אחרי בדיקה." : "");
-    });
-  });
-
-  // "I've been here": once per place per day on this device (kept only in this browser).
+  // "I've been here today": records the visit and opens the rate / comment / change form.
+  // The visit counts once per place per day on this device (kept only in this browser).
   const VISIT_KEY = id => "menikot-visited-" + id;
   function todayIso() {
     const d = new Date();
@@ -395,31 +386,46 @@
   function setupBeenHere(p) {
     const canVisit = state.live && UUID.test(String(p.id));
     $("been-here").hidden = !canVisit;
-    if (!canVisit) return;
-    beenHerePlace = p;
-    let already = false;
-    try { already = localStorage.getItem(VISIT_KEY(p.id)) === todayIso(); } catch (e) { /* private mode */ }
-    $("btn-been-here").disabled = already;
-    $("been-here-msg").textContent = already ? "תודה! כבר סימנת היום." : "";
+    beenHerePlace = canVisit ? p : null;
+    $("been-here-msg").textContent = "";
   }
-  $("btn-been-here").addEventListener("click", async () => {
-    const p = beenHerePlace;
-    if (!p) return;
-    const btn = $("btn-been-here");
-    btn.disabled = true;
+
+  const visitsInProgress = new Set();
+  async function markVisit(p) {
+    try { if (localStorage.getItem(VISIT_KEY(p.id)) === todayIso()) return; } catch (e) { /* private mode */ }
+    if (visitsInProgress.has(p.id)) return;
+    visitsInProgress.add(p.id);
+    let message = "תודה! הביקור נרשם.";
     try {
       const d = await window.MDB.markVisited(p.id);
       if (!d) throw new Error("not updated");
       p.last_used = d;
       p.visit_count = (Number(p.visit_count) || 0) + 1;
       try { localStorage.setItem(VISIT_KEY(p.id), todayIso()); } catch (e) { /* ignore */ }
-      openPlace(p, lastOpener); // refresh the "last used" line
-      $("been-here-msg").textContent = "תודה! עדכנו את תאריך השימוש האחרון.";
     } catch (e) {
       console.warn(e);
-      btn.disabled = false;
-      $("been-here-msg").textContent = "לא הצלחנו לעדכן כרגע. נסו שוב בעוד רגע.";
+      message = "לא הצלחנו לרשום את הביקור כרגע. נסו שוב בעוד רגע.";
     }
+    visitsInProgress.delete(p.id);
+    if (beenHerePlace !== p) return; // another place was opened meanwhile
+    drawDates(p);
+    if (!$("been-here-msg").textContent) $("been-here-msg").textContent = message; // unless the form was already sent
+  }
+
+  $("btn-been-here").addEventListener("click", () => {
+    const p = beenHerePlace;
+    if (!p) return;
+    $("been-here-msg").textContent = "";
+    markVisit(p);
+    window.MReport.open(p, async hasComment => {
+      try {
+        const fresh = await window.MDB.loadPlace(p.id);
+        if (fresh) Object.assign(p, clean(fresh));
+      } catch (e) { console.warn(e); } // saved anyway; the next page load shows it
+      render({ fit: false });
+      openPlace(p, lastOpener);
+      $("been-here-msg").textContent = "תודה! העדכון נשמר." + (hasComment ? " הטקסט יופיע אחרי בדיקה." : "");
+    });
   });
 
   const dialog = $("place-dialog");
