@@ -30,8 +30,8 @@
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
 
   const PIN_SVG =
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#A4503C" stroke="#fff" stroke-width="2" d="M24 3C14.9 3 7.5 10.2 7.5 19.2c0 11.9 14.4 24.6 15 25.1a2.3 2.3 0 0 0 3 0c.6-.5 15-13.2 15-25.1C40.5 10.2 33.1 3 24 3z"/>' +
-    '<path fill="#FFF8EE" d="M24 9.5c-.5 0-8 8.6-8 13.5a8 8 0 0 0 16 0c0-4.9-7.5-13.5-8-13.5z"/></svg>';
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#B4566A" stroke="#fff" stroke-width="2" d="M24 3C14.9 3 7.5 10.2 7.5 19.2c0 11.9 14.4 24.6 15 25.1a2.3 2.3 0 0 0 3 0c.6-.5 15-13.2 15-25.1C40.5 10.2 33.1 3 24 3z"/>' +
+    '<path fill="#fff" d="M24 28.5l-1.4-1.3c-5-4.5-8.1-7.3-8.1-10.8a5 5 0 0 1 5.1-5.1c1.7 0 3.4.8 4.4 2.1 1-1.3 2.7-2.1 4.4-2.1a5 5 0 0 1 5.1 5.1c0 3.5-3.1 6.3-8.1 10.8z"/></svg>';
   const pinIcon = L.divIcon({ className: "pin-icon", html: PIN_SVG, iconSize: [36, 44], iconAnchor: [18, 43] });
 
   const cluster = L.markerClusterGroup({
@@ -280,12 +280,15 @@
     $("place-floor").textContent = p.floor_directions || "";
     $("place-floor").hidden = !p.floor_directions;
     const known = features(p);
-    $("place-amenities").replaceChildren(...(known.length
-      ? known.map(f => el("li", { class: f[0] ? "v-yes" : "v-no" }, [
-        el("span", { text: f[0] ? "✓" : "✕", attrs: { "aria-hidden": "true" } }),
-        el("span", { text: f[1] })
-      ]))
+    // what is in the room: round icons; everything else: rows below
+    const items = list => list.map(f => el("li", { class: "icon-" + f[2] + (f[0] ? "" : " v-no"), text: f[1] }));
+    const inRoom = known.filter(f => ROOM_ICONS.includes(f[2]));
+    const more = known.filter(f => !ROOM_ICONS.includes(f[2]));
+    $("place-amenities").replaceChildren(...(known.length ? items(inRoom)
       : [el("li", { class: "v-unknown", text: "עוד אין פרטים על החדר. היית כאן? ספרי לנו." })]));
+    $("place-room").hidden = known.length > 0 && !inRoom.length;
+    $("place-more-list").replaceChildren(...items(more));
+    $("place-more").hidden = !more.length;
     const rate = ratingOf(p);
     const rEl = $("place-rating");
     rEl.classList.toggle("is-empty", !rate.hearts);
@@ -313,18 +316,19 @@
   const raters = rate => el("span", { class: "raters", text: "(" + rate.count + ")" });
   const ratingsText = rate => countText(rate.count, "דירוג אחד", "דירוגים");
 
-  /** Only what is known, each once: [good?, text]. */
+  /** Only what is known, each once: [good?, text, icon (see "icons" in style.css)]. */
+  const ROOM_ICONS = ["seat", "table", "sink"];
   function features(p) {
-    const either = (v, yes, no) => (v === true ? [true, yes] : v === false ? [false, no] : null);
+    const either = (v, yes, no, icon) => (v === true ? [true, yes, icon] : v === false ? [false, no, icon] : null);
     return [
-      SEATING[p.seating_type] ? [p.seating_type !== "none", SEATING[p.seating_type]]
-        : either(p.seating, "יש איפה לשבת", "אין מושב"),
-      either(p.changing_table, "שידת החתלה", "אין שידת החתלה"),
-      either(p.sink, "כיור", "אין כיור"),
-      either(p.private_space, "חדר פרטי", "לא פרטי"),
-      either(p.has_lock, "דלת ננעלת", "לא ננעל"),
-      p.needs_key === true ? [false, "צריך מפתח או אישור"] : p.needs_key === false ? [true, "בלי מפתח"] : null,
-      either(p.accessible, "נגיש", "לא נגיש")
+      SEATING[p.seating_type] ? [p.seating_type !== "none", SEATING[p.seating_type], "seat"]
+        : either(p.seating, "יש איפה לשבת", "אין מושב", "seat"),
+      either(p.changing_table, "שידת החתלה", "אין שידת החתלה", "table"),
+      either(p.sink, "כיור", "אין כיור", "sink"),
+      either(p.private_space, "חדר פרטי", "לא פרטי", "door"),
+      either(p.has_lock, "דלת ננעלת", "לא ננעל", "lock"),
+      p.needs_key === true ? [false, "צריך מפתח או אישור", "key"] : p.needs_key === false ? [true, "בלי מפתח", "key"] : null,
+      either(p.accessible, "נגיש", "לא נגיש", "access")
     ].filter(Boolean);
   }
 

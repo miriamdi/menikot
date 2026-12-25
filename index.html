@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>מניקות – מפת חדרי ההנקה של ישראל</title>
   <meta name="description" content="מניקות – מפת חדרי ההנקה של ישראל. מצאו חדר או פינת הנקה קרובים: שידת החתלה, פרטיות, נגישות ועוד.">
-  <meta name="theme-color" content="#F7D3D6">
+  <meta name="theme-color" content="#FBF4EC">
 
   <!-- SITE_URL:START – generated from js/config.js by scripts/apply_site_url.py; do not edit by hand -->
   <link rel="canonical" href="https://menikot.netlify.app/">
@@ -22,7 +22,7 @@
   <meta property="og:description" content="מצאו חדר או פינת הנקה קרובים בכל הארץ, והוסיפו מקומות שאתן מכירות.">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="הלוגו של מניקות: סיכת מפה עם טיפת חלב">
+  <meta property="og:image:alt" content="הלוגו של מניקות: אם מניקה תינוק">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="מניקות – מפת חדרי ההנקה של ישראל">
   <meta name="twitter:description" content="מצאו חדר או פינת הנקה קרובים בכל הארץ.">
@@ -32,20 +32,17 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=ac020cd4">
+  <link rel="stylesheet" href="css/style.css?v=3589872e">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
 
   <header class="site-header">
-    <img class="logo" src="assets/logo.svg" alt="" width="40" height="40">
+    <img class="logo" src="assets/logo.svg" alt="" width="60" height="60">
     <div class="brand">
       <h1 class="site-name">מניקות</h1>
       <p class="tagline">מפת חדרי ההנקה של ישראל</p>
     </div>
-    <button type="button" id="open-add" class="add-btn">
-      <span aria-hidden="true">＋</span> הוספת מקום
-    </button>
   </header>
 
   <div id="notice" class="notice" role="status" hidden></div>
@@ -57,6 +54,7 @@
       <input id="search-input" type="search" inputmode="search" autocomplete="off"
              placeholder="חיפוש עיר או מקום…" maxlength="80" enterkeyhint="search">
       <button id="search-clear" type="button" class="icon-btn" aria-label="ניקוי החיפוש" hidden>✕</button>
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
     </form>
     <div class="filters" role="group" aria-label="סינון לפי מאפיינים">
       <button type="button" class="chip" data-filter="changing_table" aria-pressed="false">שידת החתלה</button>
@@ -87,6 +85,12 @@
       <div id="map" dir="ltr"></div>
     </section>
   </main>
+
+  <div class="add-bar">
+    <button type="button" id="open-add" class="add-btn">
+      <span class="add-plus" aria-hidden="true">＋</span> הוספת מקום
+    </button>
+  </div>
 
   <nav class="bottom-bar" aria-label="תצוגה">
     <button type="button" id="view-map" class="bar-btn" aria-pressed="true">
@@ -136,11 +140,18 @@
           הייתי כאן היום
         </button>
         <p id="been-here-msg" class="been-here-msg" role="status"></p>
-        <button type="button" id="btn-tell" class="btn btn-secondary" hidden>תרצי לספר איך המקום?</button>
+        <button type="button" id="btn-tell" class="btn btn-secondary btn-tell" hidden>תרצי לספר איך המקום?</button>
       </div>
       <div id="place-comments" class="comments" hidden></div>
       <div id="place-photos" class="photos" hidden></div>
-      <ul id="place-amenities" class="amenities"></ul>
+      <section id="place-room">
+        <h3 class="amenities-title">מה יש בחדר?</h3>
+        <ul id="place-amenities" class="amenities"></ul>
+      </section>
+      <section id="place-more" hidden>
+        <h3 class="amenities-title">פרטים נוספים</h3>
+        <ul id="place-more-list" class="more-list"></ul>
+      </section>
       <div class="nav-buttons">
         <a id="btn-waze" class="btn btn-primary" target="_blank" rel="noopener noreferrer">ניווט ב-Waze</a>
         <a id="btn-gmaps" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">פתיחה ב-Google Maps</a>
@@ -323,7 +334,7 @@
   <script src="js/db.js?v=7892faee"></script>
   <script src="js/photos.js?v=09d81a2b"></script>
   <script src="js/report.js?v=e0537acf"></script>
-  <script src="js/app.js?v=12dd0bb4"></script>
-  <script src="js/addplace.js?v=55e2d705"></script>
+  <script src="js/app.js?v=3eb4aebd"></script>
+  <script src="js/addplace.js?v=e5613a4e"></script>
 </body>
 </html>
