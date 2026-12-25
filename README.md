@@ -15,7 +15,7 @@ Plain HTML/CSS/JavaScript – no build step.
 | `js/app.js` | Map, list, search, filters, sorting, "near me", place details |
 | `js/addplace.js` | "Add a place" form (new places wait for approval) |
 | `js/report.js` | "Rate / something changed" form for existing places |
-| `supabase/*.sql` | Database setup; run in order: `setup.sql`, then `002` to `007` (`006` explains the two private settings: admin email and Resend key) |
+| `supabase/*.sql` | Database setup; run in order: `setup.sql`, then `002` to `008` (`006` explains the two private settings: admin email and Resend key) |
 | `admin.html`, `js/admin.js`, `css/admin.css` | Admin page: log in by email link, then edit, publish or delete submissions |
 | `data/places.json` | Saved copy of approved places (fallback) |
 | `assets/` | Logo, icons, social-sharing image |

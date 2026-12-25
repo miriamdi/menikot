@@ -10,8 +10,21 @@
     "sink", "seating",
     "has_lock", "needs_key", "seating_type", "cleanliness", "rating", "photos", "last_used", "visit_count",
     "experience", "rating_avg", "rating_count", "info_updated_at",
-    "created_at", "view_count"
+    "created_at", "view_count", "updated_at"
   ].join(",");
+
+  /**
+   * Read places (`rest` = the rest of the query). updated_at comes from 008_exact_update_time.sql;
+   * until that has been run the database refuses the column, so ask again without it.
+   */
+  async function readPlaces(rest) {
+    const ask = columns => fetchWithTimeout(
+      base() + "/rest/v1/places?select=" + columns + rest, { headers: authHeaders() }, 8000);
+    let res = await ask(PUBLIC_COLUMNS);
+    if ([400, 401, 403].includes(res.status)) res = await ask(PUBLIC_COLUMNS.replace(",updated_at", ""));
+    if (!res.ok) throw new Error("Supabase HTTP " + res.status);
+    return res.json();
+  }
 
   const PHOTO_BUCKET = "place-photos";
   const PHOTO_PATH = /^uploads\/[0-9a-f-]{36}\.jpg$/;
@@ -30,15 +43,7 @@
     }
   }
 
-  async function fromSupabase() {
-    const url = C.SUPABASE_URL.replace(/\/$/, "") +
-      "/rest/v1/places?select=" + PUBLIC_COLUMNS + "&status=eq.approved&order=city.asc,name.asc";
-    const res = await fetchWithTimeout(url, {
-      headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + C.SUPABASE_ANON_KEY }
-    }, 8000);
-    if (!res.ok) throw new Error("Supabase HTTP " + res.status);
-    return res.json();
-  }
+  const fromSupabase = () => readPlaces("&status=eq.approved&order=city.asc,name.asc");
 
   async function fromFallback() {
     const res = await fetchWithTimeout(C.FALLBACK_DATA, { cache: "no-cache" }, 8000);
@@ -148,7 +153,7 @@
 
   /** Fresh copy of one place, or null. */
   async function loadPlace(id) {
-    const rows = await getRows("places?select=" + PUBLIC_COLUMNS + "&id=eq." + encodeURIComponent(id));
+    const rows = await readPlaces("&id=eq." + encodeURIComponent(id));
     return rows[0] || null;
   }
 

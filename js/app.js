@@ -111,10 +111,11 @@
   // ---------------------------------------------------------------- sort
   const byCity = (a, b) => (a.city || "").localeCompare(b.city || "", "he") || a.name.localeCompare(b.name, "he");
   const time = iso => Date.parse(iso) || 0;
-  const day = iso => time(String(iso || "").slice(0, 10)); // some dates have no hour, so compare whole days
 
   /** Last rating, change or "I've been here" (YYYY-MM-DD), or undefined. */
   const updatedOf = p => [p.info_updated_at, p.last_used].filter(Boolean).sort().pop();
+  /** The moment to sort by, in ms: updated_at is exact; without it, the latest date we have. */
+  const updatedTime = p => time(p.updated_at) || Math.max(time(p.created_at), time(updatedOf(p)));
   /** Everything shown under "what visitors wrote", including the text from whoever added the place. */
   const commentsOf = p => [p.notes, p.experience].filter(Boolean).length +
     ((state.commentCounts && state.commentCounts.get(p.id)) || 0);
@@ -124,8 +125,8 @@
     city: { compare: () => 0 },
     distance: { compare: (a, b) => a._dist - b._dist },
     updated: {
-      compare: (a, b) => day(updatedOf(b) || b.created_at) - day(updatedOf(a) || a.created_at),
-      note: p => formatDate(updatedOf(p) || p.created_at)
+      compare: (a, b) => updatedTime(b) - updatedTime(a),
+      note: p => formatDate(updatedTime(p))
     },
     rating: {
       compare: (a, b) => { const x = ratingOf(a), y = ratingOf(b); return (y.avg || 0) - (x.avg || 0) || y.count - x.count; }
@@ -416,6 +417,7 @@
       const d = await window.MDB.markVisited(p.id);
       if (!d) throw new Error("not updated");
       p.last_used = d;
+      p.updated_at = new Date().toISOString();
       p.visit_count = (Number(p.visit_count) || 0) + 1;
       try { localStorage.setItem(VISIT_KEY(p.id), todayIso()); } catch (e) { /* ignore */ }
     } catch (e) {

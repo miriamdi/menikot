@@ -1,9 +1,11 @@
 /* מניקות – mobile-first styles */
 /* fonts are served from this site (SIL Open Font License, see vendor/fonts) */
-@font-face { font-family: "Frank Ruhl Libre"; src: url("../vendor/fonts/frank-ruhl-libre-hebrew.woff2") format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: "Frank Ruhl Libre"; src: url("../vendor/fonts/frank-ruhl-libre-latin.woff2") format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC, U+2122; }
-@font-face { font-family: "Assistant"; src: url("../vendor/fonts/assistant-hebrew.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: "Assistant"; src: url("../vendor/fonts/assistant-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC, U+2122; }
+@font-face { font-family: "Bona Nova"; src: url("../vendor/fonts/bona-nova-hebrew-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: "Bona Nova"; src: url("../vendor/fonts/bona-nova-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC, U+2122; }
+@font-face { font-family: "Bona Nova"; src: url("../vendor/fonts/bona-nova-hebrew-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: "Bona Nova"; src: url("../vendor/fonts/bona-nova-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC, U+2122; }
+@font-face { font-family: "Varela Round"; src: url("../vendor/fonts/varela-round-hebrew.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 93%; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: "Varela Round"; src: url("../vendor/fonts/varela-round-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 93%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC, U+2122; }
 
 :root {
   /* ivory, ink and one deep rosewood accent */
@@ -25,7 +27,7 @@
   --radius: 8px;
   --tap: 48px;
   --shadow: 0 4px 16px rgba(43, 36, 34, .14);
-  --serif: "Frank Ruhl Libre", "David", "Times New Roman", serif;
+  --serif: "Bona Nova", "David", "Times New Roman", serif;
   font-size: 17px;
 }
 
@@ -34,7 +36,7 @@
 html, body { height: 100%; }
 body {
   margin: 0;
-  font-family: "Assistant", system-ui, "Segoe UI", "Arial Hebrew", Arial, sans-serif;
+  font-family: "Varela Round", system-ui, "Segoe UI", "Arial Hebrew", Arial, sans-serif;
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.45;
@@ -66,7 +68,7 @@ button, input, textarea { letter-spacing: inherit; }
 }
 .logo { width: 36px; height: 36px; flex: none; }
 .site-name { margin: 0; font-family: var(--serif); font-size: 1.85rem; line-height: 1; font-weight: 500; color: var(--text); }
-.tagline { margin: 4px 0 0; font-size: .88rem; line-height: 1.2; color: var(--muted); }
+.tagline { margin: 4px 0 0; font-size: .8rem; line-height: 1.2; color: var(--muted); }
 
 /* ---------- notices ---------- */
 .notice {
@@ -231,8 +233,8 @@ button, input, textarea { letter-spacing: inherit; }
 }
 
 /* ---------- add-place button (header) ---------- */
-.add-btn { margin-inline-start: auto; min-height: 44px; padding: 8px 16px;
-  font: inherit; font-size: .95rem; font-weight: 600; color: var(--primary); background: transparent;
+.add-btn { margin-inline-start: auto; min-height: 44px; padding: 8px 12px;
+  font: inherit; font-size: .9rem; font-weight: 600; color: var(--primary); background: transparent;
   border: 1px solid var(--primary); border-radius: var(--radius); cursor: pointer; white-space: nowrap; }
 .add-btn:hover { background: var(--primary); color: #fff; }
 
