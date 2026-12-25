@@ -14,7 +14,7 @@
     query: "",
     filters: new Set(),
     sort: "updated",     // a key of SORTS
-    commentCounts: null, // Map place.id -> approved comments; loaded when first sorting by comments
+    commentCounts: null, // Map place.id -> approved comments; null until loaded
     userPos: null,       // {lat,lng} – kept in memory only, never stored or sent
     isSample: false,
     live: false          // true when places came from the database (so "I've been here" can work)
@@ -94,6 +94,7 @@
         markers.set(p.id, m);
       });
       render({ fit: false });
+      loadCommentCounts();
     } catch (e) {
       console.error(e);
       showNotice("מצטערות, לא הצלחנו לטעון את רשימת המקומות כרגע. בדקו את החיבור לאינטרנט ונסו לרענן את העמוד.", true);
@@ -130,8 +131,7 @@
       compare: (a, b) => { const x = ratingOf(a), y = ratingOf(b); return (y.avg || 0) - (x.avg || 0) || y.count - x.count; }
     },
     comments: {
-      compare: (a, b) => commentsOf(b) - commentsOf(a),
-      note: p => { const n = commentsOf(p); return n ? countText(n, "תגובה אחת", "תגובות") : null; }
+      compare: (a, b) => commentsOf(b) - commentsOf(a) // the count is on every card anyway
     },
     views: {
       compare: (a, b) => (Number(b.view_count) || 0) - (Number(a.view_count) || 0),
@@ -149,11 +149,34 @@
     $("sort-by").value = key;
   }
 
+  /** Fill in a comment icon's number. Hidden when there are none, or while the total isn't known yet. */
+  function drawCommentCount(box, p) {
+    const n = state.live && !state.commentCounts ? 0 : commentsOf(p);
+    box.hidden = !n;
+    box.querySelector(".count-n").textContent = n;
+    box.querySelector(".count-text").textContent = countText(n, "תגובה אחת", "תגובות");
+  }
+
+  function cardCommentCount(p) {
+    const icon = $("comment-icon").cloneNode(true);
+    icon.removeAttribute("id");
+    const box = el("span", { class: "card-comments" }, [
+      icon,
+      el("span", { class: "count-n", attrs: { "aria-hidden": "true" } }),
+      el("span", { class: "count-text visually-hidden" })
+    ]);
+    drawCommentCount(box, p);
+    return box;
+  }
+
   async function loadCommentCounts() {
     if (!state.live || state.commentCounts) return;
     try {
       state.commentCounts = await window.MDB.loadCommentCounts();
       if (state.sort === "comments") render({ fit: false });
+      else document.querySelectorAll("#place-list .card-comments").forEach((box, i) => drawCommentCount(box, state.visible[i]));
+      const open = $("place-dialog").open && state.places.find(p => p.id === commentsFor);
+      if (open) drawCommentCount($("place-comment-count"), open);
     } catch (e) {
       console.warn(e);
       if (state.sort === "comments") showAlert("לא הצלחנו לספור את כל התגובות כרגע, ולכן המיון חלקי. נסו שוב בעוד רגע.");
@@ -208,7 +231,7 @@
     const rate = ratingOf(p);
     const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
       el("span", { class: "card-title", text: p.name }),
-      meta ? el("span", { class: "card-meta", text: meta }) : null,
+      el("span", { class: "card-meta" }, [meta, cardCommentCount(p)]),
       rate.hearts ? el("span", { class: "card-hearts",
         attrs: { role: "img", "aria-label": "דירוג " + rate.avg + " מתוך 5, " + ratingsText(rate) } }, [rate.hearts, raters(rate)]) : null,
       tags.length ? el("span", { class: "card-tags" }, tags) : null
@@ -258,6 +281,7 @@
     cEl.className = "clean-badge " + cleanClass(p);
     cEl.textContent = "ניקיון: " + (CLEAN[p.cleanliness] || UNKNOWN);
     showViews(p);
+    drawCommentCount($("place-comment-count"), p);
     renderComments(p);
     renderPhotos(p);
     setupBeenHere(p);
