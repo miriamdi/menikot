@@ -125,7 +125,7 @@
     distance: { compare: (a, b) => a._dist - b._dist },
     updated: {
       compare: (a, b) => day(updatedOf(b) || b.created_at) - day(updatedOf(a) || a.created_at),
-      note: p => { const d = formatDate(updatedOf(p) || p.created_at); return d && "עדכון אחרון " + d; }
+      note: p => formatDate(updatedOf(p) || p.created_at)
     },
     rating: {
       compare: (a, b) => { const x = ratingOf(a), y = ratingOf(b); return (y.avg || 0) - (x.avg || 0) || y.count - x.count; }
