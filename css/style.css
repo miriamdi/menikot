@@ -252,9 +252,9 @@ button, input, textarea { letter-spacing: inherit; }
 .place-dates { margin: 0 0 8px; font-size: .88rem; color: var(--muted); }
 .place-views { margin: 0; font-size: .95rem; color: var(--muted); }
 .place-views { display: inline-flex; align-items: center; gap: 5px; }
-.card-comments { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 10px; vertical-align: bottom; }
-.card-comments svg { width: 16px; height: 16px; }
-.place-views svg, .card-comments svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.card-count { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 10px; vertical-align: bottom; }
+.card-count svg { width: 16px; height: 16px; }
+.place-views svg, .card-count svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .place-address { margin: 0; }
 .place-floor { margin: 2px 0 0; font-size: .93rem; color: var(--muted); }
 .place-line { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }

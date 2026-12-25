@@ -134,8 +134,7 @@
       compare: (a, b) => commentsOf(b) - commentsOf(a) // the count is on every card anyway
     },
     views: {
-      compare: (a, b) => (Number(b.view_count) || 0) - (Number(a.view_count) || 0),
-      note: p => { const n = Number(p.view_count) || 0; return n ? countText(n, "צפייה אחת", "צפיות") : null; }
+      compare: (a, b) => (Number(b.view_count) || 0) - (Number(a.view_count) || 0) // cards show an eye icon with the number
     }
   };
 
@@ -149,23 +148,35 @@
     $("sort-by").value = key;
   }
 
-  /** Fill in a comment icon's number. Hidden when there are none, or while the total isn't known yet. */
-  function drawCommentCount(box, p) {
-    const n = state.live && !state.commentCounts ? 0 : commentsOf(p);
+  /** Fill in the number next to an icon (the words are for screen readers). Hidden when zero. */
+  function drawCount(box, n, one, many) {
     box.hidden = !n;
     box.querySelector(".count-n").textContent = n;
-    box.querySelector(".count-text").textContent = countText(n, "תגובה אחת", "תגובות");
+    box.querySelector(".count-text").textContent = countText(n, one, many);
   }
+  const drawCommentCount = (box, p) => // nothing while the total isn't known yet
+    drawCount(box, state.live && !state.commentCounts ? 0 : commentsOf(p), "תגובה אחת", "תגובות");
 
-  function cardCommentCount(p) {
-    const icon = $("comment-icon").cloneNode(true);
+  /** An empty icon + number for a card; the icon is copied from the place page. */
+  function cardCount(iconId, extraClass) {
+    const icon = $(iconId).cloneNode(true);
     icon.removeAttribute("id");
-    const box = el("span", { class: "card-comments" }, [
+    return el("span", { class: "card-count " + extraClass }, [
       icon,
       el("span", { class: "count-n", attrs: { "aria-hidden": "true" } }),
       el("span", { class: "count-text visually-hidden" })
     ]);
+  }
+
+  function cardCommentCount(p) {
+    const box = cardCount("comment-icon", "card-comments");
     drawCommentCount(box, p);
+    return box;
+  }
+
+  function cardViewCount(p) {
+    const box = cardCount("views-icon", "card-views");
+    drawCount(box, Number(p.view_count) || 0, "צפייה אחת", "צפיות");
     return box;
   }
 
@@ -231,7 +242,7 @@
     const rate = ratingOf(p);
     const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
       el("span", { class: "card-title", text: p.name }),
-      el("span", { class: "card-meta" }, [meta, cardCommentCount(p)]),
+      el("span", { class: "card-meta" }, [meta, state.sort === "views" ? cardViewCount(p) : null, cardCommentCount(p)]),
       rate.hearts ? el("span", { class: "card-hearts",
         attrs: { role: "img", "aria-label": "דירוג " + rate.avg + " מתוך 5, " + ratingsText(rate) } }, [rate.hearts, raters(rate)]) : null,
       tags.length ? el("span", { class: "card-tags" }, tags) : null
