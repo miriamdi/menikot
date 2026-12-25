@@ -16,11 +16,20 @@
   let miniMap = null, pin = null;
 
   // ------------------------------------------------------------ open / close
-  $("open-add").addEventListener("click", () => {
+  function openForm() {
     if ($("add-done").hidden === false) resetForm();
     if (!dlg.open) dlg.showModal();
     $("f-name").focus();
-  });
+  }
+  $("open-add").addEventListener("click", openForm);
+  /** Opens the form with the pin already on a spot she tapped on the big map. */
+  window.MAdd = {
+    openAt(lat, lng, zoom) {
+      openForm();
+      manualPin = true;
+      setPos(lat, lng, Math.max(zoom, 10));
+    }
+  };
   dlg.addEventListener("click", e => {
     if (e.target === dlg || e.target.closest("[data-close]")) dlg.close();
   });

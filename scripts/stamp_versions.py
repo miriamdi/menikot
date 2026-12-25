@@ -17,7 +17,7 @@ def stamp(m):
     return f"{m[1]}{m[2]}?v={hashlib.sha1(data).hexdigest()[:8]}{m[3]}"
 
 
-for name in ("index.html", "admin.html"):
+for name in ("index.html", "about.html", "admin.html"):
     page = ROOT / name
     old = page.read_bytes().decode("utf-8")
     new = LINK.sub(stamp, old)

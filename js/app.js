@@ -5,7 +5,8 @@
           SEATING, CLEAN, hearts, countText, ratingOf } = window.M;
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  const ISRAEL_BOUNDS = [[29.45, 34.25], [33.35, 35.9]];
+  // The first view: from Beer Sheva to the northern border, where the places are.
+  const HOME_BOUNDS = [[31.05, 34.5], [33.05, 35.5]];
   const $ = id => document.getElementById(id);
 
   const state = {
@@ -13,7 +14,7 @@
     visible: [],         // after search + filters
     query: "",
     filters: new Set(),
-    sort: "updated",     // a key of SORTS
+    sort: "updated",     // "updated" or "distance"
     commentCounts: null, // Map place.id -> approved comments; null until loaded
     userPos: null,       // {lat,lng} – kept in memory only, never stored or sent
     isSample: false,
@@ -21,8 +22,8 @@
   };
 
   // ------------------------------------------------------------------ map
-  const map = L.map("map", { zoomControl: true, minZoom: 6, maxBounds: [[27.5, 32.5], [35, 37.5]] });
-  map.fitBounds(ISRAEL_BOUNDS);
+  const map = L.map("map", { zoomControl: true, zoomSnap: 0.25, minZoom: 7, maxBounds: [[28.8, 33], [34, 37]] });
+  map.fitBounds(HOME_BOUNDS);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
@@ -105,7 +106,8 @@
   // ------------------------------------------------------- filter & render
   const FILTERS = {
     is_clean: p => p.cleanliness === 3,
-    top_rated: p => ratingOf(p).avg >= 4
+    top_rated: p => ratingOf(p).avg >= 4,
+    saved: p => saved.has(p.id)
   };
 
   // ---------------------------------------------------------------- sort
@@ -120,32 +122,24 @@
   const commentsOf = p => [p.notes, p.experience].filter(Boolean).length +
     ((state.commentCounts && state.commentCounts.get(p.id)) || 0);
 
-  // compare: best first (ties go by city and name).
+  // best first (ties go by city and name)
   const SORTS = {
-    city: { compare: () => 0 },
-    distance: { compare: (a, b) => a._dist - b._dist },
-    updated: {
-      compare: (a, b) => updatedTime(b) - updatedTime(a)
-    },
-    rating: {
-      compare: (a, b) => { const x = ratingOf(a), y = ratingOf(b); return (y.avg || 0) - (x.avg || 0) || y.count - x.count; }
-    },
-    comments: {
-      compare: (a, b) => commentsOf(b) - commentsOf(a) // the count is on every card anyway
-    },
-    views: {
-      compare: (a, b) => (Number(b.view_count) || 0) - (Number(a.view_count) || 0) // cards show an eye icon with the number
-    }
+    distance: (a, b) => a._dist - b._dist,
+    updated: (a, b) => updatedTime(b) - updatedTime(a)
   };
-
-  // "distance" is not offered in the menu: the "near me" button turns it on, and only
-  // then is it listed, so the menu always shows the order the list is really in.
-  const distanceOption = el("option", { text: "קרוב אליי", attrs: { value: "distance" } });
+  const sortButtons = [...document.querySelectorAll(".sort-btn")];
   function setSort(key) {
     state.sort = key;
-    if (key === "distance") $("sort-by").prepend(distanceOption);
-    else distanceOption.remove();
-    $("sort-by").value = key;
+    sortButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sort === key)));
+  }
+
+  // ------------------------------------------------- saved places (kept only in this browser)
+  const SAVED_KEY = "menikot-saved";
+  let saved = new Set();
+  try { saved = new Set(JSON.parse(localStorage.getItem(SAVED_KEY)) || []); } catch (e) { /* private mode */ }
+  function toggleSaved(p) {
+    saved.has(p.id) ? saved.delete(p.id) : saved.add(p.id);
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify([...saved])); } catch (e) { /* until the page is closed */ }
   }
 
   /** Fill in the number next to an icon (the words are for screen readers). Hidden when zero. */
@@ -157,41 +151,13 @@
   const drawCommentCount = (box, p) => // nothing while the total isn't known yet
     drawCount(box, state.live && !state.commentCounts ? 0 : commentsOf(p), "תגובה אחת", "תגובות");
 
-  /** An empty icon + number for a card; the icon is copied from the place page. */
-  function cardCount(iconId, extraClass) {
-    const icon = $(iconId).cloneNode(true);
-    icon.removeAttribute("id");
-    return el("span", { class: "card-count " + extraClass }, [
-      icon,
-      el("span", { class: "count-n", attrs: { "aria-hidden": "true" } }),
-      el("span", { class: "count-text visually-hidden" })
-    ]);
-  }
-
-  function cardCommentCount(p) {
-    const box = cardCount("comment-icon", "card-comments");
-    drawCommentCount(box, p);
-    return box;
-  }
-
-  function cardViewCount(p) {
-    const box = cardCount("views-icon", "card-views");
-    drawCount(box, Number(p.view_count) || 0, "צפייה אחת", "צפיות");
-    return box;
-  }
-
   async function loadCommentCounts() {
     if (!state.live || state.commentCounts) return;
     try {
       state.commentCounts = await window.MDB.loadCommentCounts();
-      if (state.sort === "comments") render({ fit: false });
-      else document.querySelectorAll("#place-list .card-comments").forEach((box, i) => drawCommentCount(box, state.visible[i]));
       const open = $("place-dialog").open && state.places.find(p => p.id === commentsFor);
       if (open) drawCommentCount($("place-comment-count"), open);
-    } catch (e) {
-      console.warn(e);
-      if (state.sort === "comments") showAlert("לא הצלחנו לספור את כל התגובות כרגע, ולכן המיון חלקי. נסו שוב בעוד רגע.");
-    }
+    } catch (e) { console.warn(e); }
   }
 
   function applyFilters() {
@@ -202,7 +168,7 @@
       [...state.filters].every(key => (FILTERS[key] ? FILTERS[key](p) : p[key] === true))
     );
     if (state.userPos) list.forEach(p => { p._dist = distanceKm(state.userPos, p); });
-    const compare = SORTS[state.sort].compare;
+    const compare = SORTS[state.sort];
     list.sort((a, b) => compare(a, b) || byCity(a, b));
     state.visible = list;
   }
@@ -228,7 +194,7 @@
     $("result-count").textContent = (list.length === total
       ? total + " מקומות"
       : "נמצאו " + list.length + " מתוך " + total + " מקומות") +
-      ", מיון לפי " + $("sort-by").selectedOptions[0].textContent;
+      ", מיון לפי " + sortButtons.find(b => b.dataset.sort === state.sort).textContent;
 
     if (opts && opts.fit && list.length) {
       if (list.length === 1) map.setView([list[0].lat, list[0].lng], 15);
@@ -236,24 +202,47 @@
     }
   }
 
+  const DAY = 86400000;
+  const relative = new Intl.RelativeTimeFormat("he", { numeric: "auto" });
+  /** "היום", "אתמול", "לפני 3 ימים", "לפני חודשיים"… */
+  function timeAgo(ms) {
+    if (!ms) return null;
+    const days = Math.max(0, Math.round((new Date().setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / DAY));
+    return days < 30 ? relative.format(-days, "day")
+      : days < 365 ? relative.format(-Math.floor(days / 30), "month") : relative.format(-Math.floor(days / 365), "year");
+  }
+
+  // One card: name, where, up to a few labels, then when it was updated and its rating.
   function placeCard(p) {
-    const where = [p.city, p._dist != null ? formatDistance(p._dist) : null].filter(Boolean).join(" · ");
+    const where = [p.city, p._dist != null ? formatDistance(p._dist) : null, p.floor_directions].filter(Boolean).join(" · ");
     const tags = AMENITIES.filter(a => a.filter && p[a.key] === true)
-      .map(a => el("span", { class: "tag", text: a.label }));
-    if (CLEAN[p.cleanliness]) tags.unshift(el("span", { class: "tag clean-badge " + cleanClass(p), text: CLEAN[p.cleanliness] }));
+      .map(a => el("span", { class: "tag tag-" + a.key, text: a.label }));
+    if (CLEAN[p.cleanliness]) tags.push(el("span", { class: "tag", text: CLEAN[p.cleanliness] }));
     const rate = ratingOf(p);
-    const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
-      el("span", { class: "card-head" }, [
-        el("span", { class: "card-title", text: p.name }),
-        rate.hearts ? el("span", { class: "card-hearts",
-          attrs: { role: "img", "aria-label": "דירוג " + rate.avg + " מתוך 5, " + ratingsText(rate) } }, [rate.hearts, raters(rate)]) : null
-      ]),
+    const ago = timeAgo(updatedTime(p));
+    // the name is the button; it is stretched over the whole card in the CSS
+    const open = el("button", { class: "card-title", attrs: { type: "button" }, text: p.name });
+    open.addEventListener("click", () => openPlace(p, open));
+    const save = el("button", { class: "card-save",
+      attrs: { type: "button", "aria-label": "שמירת " + p.name } });
+    save.setAttribute("aria-pressed", String(saved.has(p.id)));
+    save.addEventListener("click", () => {
+      toggleSaved(p);
+      save.setAttribute("aria-pressed", String(saved.has(p.id)));
+      if (state.filters.has("saved")) render({ fit: false });
+    });
+    return el("li", { class: "place-card" }, [
+      open, save,
       where ? el("span", { class: "card-meta", text: where }) : null,
-      el("span", { class: "card-meta card-stats" }, [formatDate(updatedTime(p) || null), cardCommentCount(p), cardViewCount(p)]),
-      tags.length ? el("span", { class: "card-tags" }, tags) : null
+      tags.length ? el("span", { class: "card-tags" }, tags) : null,
+      el("span", { class: "card-foot" }, [
+        el("span", { text: ago ? "עודכן " + ago : "" }),
+        rate.avg ? el("span", {}, [
+          el("span", { text: rate.avg.toFixed(1) + " ★", attrs: { role: "img", "aria-label": "דירוג " + rate.avg.toFixed(1) + " מתוך 5" } }),
+          " · " + ratingsText(rate)
+        ]) : null
+      ])
     ]);
-    btn.addEventListener("click", () => openPlace(p, btn));
-    return el("li", {}, [btn]);
   }
 
   // ------------------------------------------------------------- details
@@ -504,7 +493,7 @@
       const on = !state.filters.has(key);
       on ? state.filters.add(key) : state.filters.delete(key);
       chip.setAttribute("aria-pressed", String(on));
-      const n = state.filters.size;
+      const n = filterMenu.querySelectorAll('[aria-pressed="true"]').length;
       $("filter-count").textContent = n;
       $("filter-count").hidden = !n;
       render({ fit: false });
@@ -513,8 +502,9 @@
 
   // the filter menu closes on a tap outside it, or with Escape
   const filterMenu = $("filter-menu");
+  let closedAt = 0; // when a tap outside last closed the menu or the map bubble
   document.addEventListener("pointerdown", e => {
-    if (filterMenu.open && !filterMenu.contains(e.target)) filterMenu.open = false;
+    if (filterMenu.open && !filterMenu.contains(e.target)) { filterMenu.open = false; closedAt = Date.now(); }
   }, true); // capture: the map stops some of these events
   filterMenu.addEventListener("keydown", e => {
     if (e.key !== "Escape" || !filterMenu.open) return;
@@ -522,12 +512,26 @@
     filterMenu.querySelector("summary").focus();
   });
 
-  // ---------------------------------------------------------- sort menu
-  $("sort-by").addEventListener("change", e => {
-    const key = e.target.value;
-    setSort(key);
+  // ---------------------------------------------------------- sort buttons
+  sortButtons.forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.sort === "distance" && !state.userPos) { nearBtn.click(); return; } // asks for the location first
+    setSort(b.dataset.sort);
     render({ fit: false });
-    if (key === "comments") loadCommentCounts();
+  }));
+
+  // ---------------------------------------------------------- add a place from the map
+  // A tap on an empty spot offers to add a place there. A tap that only closes something doesn't.
+  const addHere = el("button", { class: "btn btn-primary btn-small", attrs: { type: "button", dir: "rtl" }, text: "＋ הוספת מקום כאן" });
+  const addBubble = L.popup({ closeButton: false, className: "add-bubble", minWidth: 0 }).setContent(addHere);
+  map.on("popupclose", () => { closedAt = Date.now(); });
+  map.on("click", e => {
+    if (Date.now() - closedAt < 500) return;
+    addBubble.setLatLng(e.latlng).openOn(map);
+  });
+  addHere.addEventListener("click", () => {
+    const at = addBubble.getLatLng();
+    map.closePopup(addBubble);
+    window.MAdd.openAt(at.lat, at.lng, map.getZoom());
   });
 
   // ---------------------------------------------------------- view toggle
