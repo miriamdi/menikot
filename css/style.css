@@ -301,22 +301,29 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 
 /* ---------- desktop: list + map side by side ---------- */
 @media (min-width: 900px) {
-  /* side column (search, filters, list) next to a full-height map */
+  /* right column (name, search, filters, list) next to a map of the full height */
   body {
     display: grid; height: 100dvh;
     grid-template-columns: 420px minmax(0, 1fr);
     grid-template-rows: auto auto auto auto minmax(0, 1fr);
   }
-  .site-header { grid-area: 1 / 1 / 2 / -1; gap: 14px; padding: 16px 28px; }
+  .site-header { grid-area: 1 / 1; gap: 14px; padding: 20px 28px 10px; }
   .logo { width: 54px; height: 54px; }
-  .about-link { display: block; }
-  #notice { grid-area: 2 / 1 / 3 / -1; }
-  #alert { grid-area: 3 / 1 / 4 / -1; }
+  /* "about" and "add a place" float over the top corner of the map, above the zoom buttons */
+  .top-nav { position: fixed; z-index: 1001; top: 20px; left: 20px; gap: 10px; }
+  .top-nav .add-btn { box-shadow: var(--shadow); }
+  .about-link { display: flex; align-items: center; min-height: 44px; padding: 6px 18px; font-size: .93rem; text-decoration: none;
+    background: var(--surface); border-radius: var(--pill); box-shadow: var(--shadow); }
+  .about-link:hover { color: var(--primary); }
+  .map-panel .leaflet-top { top: 70px; }
+  .map-panel .leaflet-left { left: 10px; }
+  #notice { grid-area: 2 / 1; }
+  #alert { grid-area: 3 / 1; }
   #notice, #alert { margin-bottom: 12px; }
   .controls { grid-area: 4 / 1; padding: 20px 28px 10px; }
   .layout { display: contents; }
   .layout[data-view] .list-panel { display: block; grid-area: 5 / 1; padding: 4px 28px 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-  .layout[data-view] .map-panel { display: block; grid-area: 4 / 2 / 6 / 3; border-inline-start: 1px solid var(--border); }
+  .layout[data-view] .map-panel { display: block; grid-area: 1 / 2 / -1 / 3; border-inline-start: 1px solid var(--border); }
   /* only "near me" remains, floating over the map's bottom-left corner */
   .bottom-bar { position: fixed; display: block; inset-inline-start: auto; inset-inline-end: 24px; bottom: 36px; padding: 0; border: 0; background: transparent; }
   .bottom-bar #view-map, .bottom-bar #view-list, .bottom-bar .bar-about { display: none; }
