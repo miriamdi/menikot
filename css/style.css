@@ -122,6 +122,10 @@ button, input, textarea { letter-spacing: inherit; }
 .layout[data-view="list"] .map-panel { display: none; }
 
 /* ---------- list ---------- */
+.sort-row { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; }
+.sort-row label { flex: none; font-size: .93rem; color: var(--muted); }
+.sort-row select { min-height: 44px; min-width: 0; padding: 6px 12px; font: inherit; font-size: .95rem; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
 .place-list { list-style: none; margin: 0; padding: 0; }
 .place-card { display: block; width: 100%; text-align: start; font: inherit; color: inherit;
   background: transparent; border: 0; border-top: 1px solid var(--border); padding: 16px 0; cursor: pointer; }

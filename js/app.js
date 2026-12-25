@@ -13,6 +13,8 @@
     visible: [],         // after search + filters
     query: "",
     filters: new Set(),
+    sort: "city",        // a key of SORTS
+    commentCounts: null, // Map place.id -> approved comments; loaded when first sorting by comments
     userPos: null,       // {lat,lng} – kept in memory only, never stored or sent
     isSample: false,
     live: false          // true when places came from the database (so "I've been here" can work)
@@ -105,6 +107,58 @@
     top_rated: p => ratingOf(p).avg >= 4
   };
 
+  // ---------------------------------------------------------------- sort
+  const byCity = (a, b) => (a.city || "").localeCompare(b.city || "", "he") || a.name.localeCompare(b.name, "he");
+  const time = iso => Date.parse(iso) || 0;
+  const day = iso => time(String(iso || "").slice(0, 10)); // some dates have no hour, so compare whole days
+
+  /** Last rating, change or "I've been here" (YYYY-MM-DD), or undefined. */
+  const updatedOf = p => [p.info_updated_at, p.last_used].filter(Boolean).sort().pop();
+  /** Everything shown under "what visitors wrote", including the text from whoever added the place. */
+  const commentsOf = p => [p.notes, p.experience].filter(Boolean).length +
+    ((state.commentCounts && state.commentCounts.get(p.id)) || 0);
+
+  // compare: best first (ties go by city and name). note: shown on each card, so the order makes sense.
+  const SORTS = {
+    city: { compare: () => 0 },
+    distance: { compare: (a, b) => a._dist - b._dist },
+    updated: {
+      compare: (a, b) => day(updatedOf(b) || b.created_at) - day(updatedOf(a) || a.created_at),
+      note: p => { const d = formatDate(updatedOf(p) || p.created_at); return d && "עדכון אחרון " + d; }
+    },
+    rating: {
+      compare: (a, b) => { const x = ratingOf(a), y = ratingOf(b); return (y.avg || 0) - (x.avg || 0) || y.count - x.count; }
+    },
+    comments: {
+      compare: (a, b) => commentsOf(b) - commentsOf(a),
+      note: p => { const n = commentsOf(p); return n ? countText(n, "תגובה אחת", "תגובות") : null; }
+    },
+    views: {
+      compare: (a, b) => (Number(b.view_count) || 0) - (Number(a.view_count) || 0),
+      note: p => { const n = Number(p.view_count) || 0; return n ? countText(n, "צפייה אחת", "צפיות") : null; }
+    },
+    newest: {
+      compare: (a, b) => time(b.created_at) - time(a.created_at),
+      note: p => { const d = formatDate(p.created_at); return d && "העלאה " + d; }
+    }
+  };
+
+  function setSort(key) {
+    state.sort = key;
+    $("sort-by").value = key;
+  }
+
+  async function loadCommentCounts() {
+    if (!state.live || state.commentCounts) return;
+    try {
+      state.commentCounts = await window.MDB.loadCommentCounts();
+      if (state.sort === "comments") render({ fit: false });
+    } catch (e) {
+      console.warn(e);
+      if (state.sort === "comments") showAlert("לא הצלחנו לספור את כל התגובות כרגע, ולכן המיון חלקי. נסו שוב בעוד רגע.");
+    }
+  }
+
   function applyFilters() {
     const q = normalize(state.query);
     const words = q ? q.split(" ") : [];
@@ -112,13 +166,9 @@
       words.every(w => p._search.includes(w)) &&
       [...state.filters].every(key => (FILTERS[key] ? FILTERS[key](p) : p[key] === true))
     );
-    if (state.userPos) {
-      list.forEach(p => { p._dist = distanceKm(state.userPos, p); });
-      list.sort((a, b) => a._dist - b._dist);
-    } else {
-      list.forEach(p => { delete p._dist; });
-      list.sort((a, b) => (a.city || "").localeCompare(b.city || "", "he") || a.name.localeCompare(b.name, "he"));
-    }
+    if (state.userPos) list.forEach(p => { p._dist = distanceKm(state.userPos, p); });
+    const compare = SORTS[state.sort].compare;
+    list.sort((a, b) => compare(a, b) || byCity(a, b));
     state.visible = list;
   }
 
@@ -137,9 +187,10 @@
 
     // count (announced to screen readers)
     const total = state.places.length;
-    $("result-count").textContent = list.length === total
-      ? total + " מקומות" + (state.userPos ? ", ממוינים לפי מרחק ממך" : "")
-      : "נמצאו " + list.length + " מתוך " + total + " מקומות";
+    $("result-count").textContent = (list.length === total
+      ? total + " מקומות"
+      : "נמצאו " + list.length + " מתוך " + total + " מקומות") +
+      ", מיון לפי " + $("sort-by").selectedOptions[0].textContent;
 
     if (opts && opts.fit && list.length) {
       if (list.length === 1) map.setView([list[0].lat, list[0].lng], 15);
@@ -148,7 +199,8 @@
   }
 
   function placeCard(p) {
-    const meta = [p.city, p._dist != null ? formatDistance(p._dist) : null].filter(Boolean).join(" · ");
+    const note = SORTS[state.sort].note;
+    const meta = [p.city, p._dist != null ? formatDistance(p._dist) : null, note ? note(p) : null].filter(Boolean).join(" · ");
     const tags = AMENITIES.filter(a => a.filter && p[a.key] === true)
       .map(a => el("span", { class: "tag", text: a.label }));
     if (CLEAN[p.cleanliness]) tags.unshift(el("span", { class: "tag clean-badge " + cleanClass(p), text: CLEAN[p.cleanliness] }));
@@ -178,7 +230,7 @@
   function openPlace(p, opener) {
     lastOpener = opener || document.activeElement;
     $("place-title").textContent = p.name;
-    const updated = [p.info_updated_at, p.last_used].filter(Boolean).sort().pop(); // YYYY-MM-DD
+    const updated = updatedOf(p);
     $("place-dates").textContent = [
       formatDate(p.created_at) && "העלאה " + formatDate(p.created_at),
       updated && "עדכון אחרון " + formatDate(updated)
@@ -387,6 +439,19 @@
     });
   });
 
+  // ---------------------------------------------------------- sort menu
+  $("sort-by").addEventListener("change", e => {
+    const key = e.target.value;
+    if (key === "distance" && !state.userPos) {
+      setSort(state.sort); // stays as it was unless the location is found
+      nearBtn.click();
+      return;
+    }
+    setSort(key);
+    render({ fit: false });
+    if (key === "comments") loadCommentCounts();
+  });
+
   // ---------------------------------------------------------- view toggle
   function setView(v) {
     document.querySelector(".layout").dataset.view = v;
@@ -411,6 +476,7 @@
       nearBtn.removeAttribute("aria-busy");
       $("alert").hidden = true;
       state.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      setSort("distance");
       if (userMarker) userMarker.remove();
       userMarker = L.marker([state.userPos.lat, state.userPos.lng], {
         icon: L.divIcon({ className: "", html: '<div class="user-dot"></div>', iconSize: [18, 18] }),

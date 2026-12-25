@@ -158,5 +158,16 @@
       "&order=created_at.desc&limit=10&place_id=eq." + encodeURIComponent(id));
   }
 
-  window.MDB = { loadPlaces, loadPlace, loadComments, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, reportPlace };
+  /** Approved comments per place: Map of place id -> number. */
+  async function loadCommentCounts() {
+    const counts = new Map(), page = 1000; // the API returns at most 1000 rows at a time
+    for (let offset = 0; ; offset += page) {
+      const rows = await getRows("place_reports?select=place_id&comment_status=eq.approved&comment=not.is.null" +
+        "&order=id.asc&limit=" + page + "&offset=" + offset);
+      rows.forEach(r => counts.set(r.place_id, (counts.get(r.place_id) || 0) + 1));
+      if (rows.length < page) return counts;
+    }
+  }
+
+  window.MDB = { loadPlaces, loadPlace, loadComments, loadCommentCounts, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, reportPlace };
 })();

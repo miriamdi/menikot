@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=57d036d0">
+  <link rel="stylesheet" href="css/style.css?v=ac7dec35">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
@@ -70,6 +70,18 @@
 
   <main class="layout" data-view="map">
     <section id="list-panel" class="list-panel" aria-label="רשימת מקומות" tabindex="-1">
+      <div class="sort-row">
+        <label for="sort-by">מיון לפי</label>
+        <select id="sort-by" autocomplete="off">
+          <option value="city" selected>עיר (א׳–ת׳)</option>
+          <option value="distance">קרוב אליי</option>
+          <option value="updated">עדכון אחרון</option>
+          <option value="rating">דירוג גבוה</option>
+          <option value="comments">הכי הרבה תגובות</option>
+          <option value="views">הכי הרבה צפיות</option>
+          <option value="newest">חדשים באתר</option>
+        </select>
+      </div>
       <ul id="place-list" class="place-list"></ul>
       <p id="list-empty" class="list-empty" hidden>לא נמצאו מקומות. נסו לשנות את החיפוש או לבטל סינון.</p>
     </section>
@@ -299,9 +311,9 @@
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="js/util.js?v=6a141169"></script>
-  <script src="js/db.js?v=49934943"></script>
+  <script src="js/db.js?v=1e8ca1ca"></script>
   <script src="js/report.js?v=2a5d120c"></script>
-  <script src="js/app.js?v=0cc37429"></script>
+  <script src="js/app.js?v=58c83627"></script>
   <script src="js/addplace.js?v=8eb760be"></script>
 </body>
 </html>

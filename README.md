@@ -12,7 +12,7 @@ Plain HTML/CSS/JavaScript – no build step.
 | `js/config.js` | **The only settings file**: site address, Supabase URL and *public* key |
 | `js/util.js` | Small helpers (safe text insertion, search, distances) |
 | `js/db.js` | Loads places from the database, or from the saved copy if it's down |
-| `js/app.js` | Map, list, search, filters, "near me", place details |
+| `js/app.js` | Map, list, search, filters, sorting, "near me", place details |
 | `js/addplace.js` | "Add a place" form (new places wait for approval) |
 | `js/report.js` | "Rate / something changed" form for existing places |
 | `supabase/*.sql` | Database setup; run in order: `setup.sql`, then `002` to `007` (`006` explains the two private settings: admin email and Resend key) |
