@@ -135,7 +135,6 @@
           הייתי כאן היום
         </button>
         <p id="been-here-msg" class="been-here-msg" role="status"></p>
-        <button type="button" id="btn-tell" class="btn btn-secondary" hidden>תרצי לספר איך המקום?</button>
       </div>
       <div id="place-comments" class="comments" hidden></div>
       <div id="place-photos" class="photos" hidden></div>
@@ -272,33 +271,36 @@
   <dialog id="report-dialog" class="sheet" aria-labelledby="report-title">
     <div class="sheet-inner">
       <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
-      <h2 id="report-title" class="place-title">דירוג ועדכון</h2>
+      <h2 id="report-title" class="place-title">הייתי כאן היום</h2>
       <p id="rp-place" class="form-intro"></p>
       <form id="report-form" class="add-form" novalidate>
-        <fieldset class="f-row">
-          <legend>הדירוג שלך</legend>
-          <div class="heart-rate" role="radiogroup">
-            <input type="radio" id="rp-r5" name="rating" value="5"><label for="rp-r5" title="מושלם">♥<span class="visually-hidden">5 לבבות – מושלם</span></label>
-            <input type="radio" id="rp-r4" name="rating" value="4"><label for="rp-r4" title="טוב מאוד">♥<span class="visually-hidden">4 לבבות – טוב מאוד</span></label>
-            <input type="radio" id="rp-r3" name="rating" value="3"><label for="rp-r3" title="בסדר">♥<span class="visually-hidden">3 לבבות – בסדר</span></label>
-            <input type="radio" id="rp-r2" name="rating" value="2"><label for="rp-r2" title="לא משהו">♥<span class="visually-hidden">2 לבבות – לא משהו</span></label>
-            <input type="radio" id="rp-r1" name="rating" value="1"><label for="rp-r1" title="גרוע">♥<span class="visually-hidden">לב אחד – גרוע</span></label>
+        <button type="button" id="rp-tell" class="btn btn-secondary" aria-expanded="false" aria-controls="rp-more">תרצי לספר איך המקום?</button>
+        <div id="rp-more" class="add-form" hidden>
+          <fieldset class="f-row">
+            <legend>הדירוג שלך</legend>
+            <div class="heart-rate" role="radiogroup">
+              <input type="radio" id="rp-r5" name="rating" value="5"><label for="rp-r5" title="מושלם">♥<span class="visually-hidden">5 לבבות – מושלם</span></label>
+              <input type="radio" id="rp-r4" name="rating" value="4"><label for="rp-r4" title="טוב מאוד">♥<span class="visually-hidden">4 לבבות – טוב מאוד</span></label>
+              <input type="radio" id="rp-r3" name="rating" value="3"><label for="rp-r3" title="בסדר">♥<span class="visually-hidden">3 לבבות – בסדר</span></label>
+              <input type="radio" id="rp-r2" name="rating" value="2"><label for="rp-r2" title="לא משהו">♥<span class="visually-hidden">2 לבבות – לא משהו</span></label>
+              <input type="radio" id="rp-r1" name="rating" value="1"><label for="rp-r1" title="גרוע">♥<span class="visually-hidden">לב אחד – גרוע</span></label>
+            </div>
+          </fieldset>
+          <div id="rp-clean"></div>
+          <details id="rp-changes" class="rp-changes">
+            <summary>משהו השתנה? עדכון פרטים</summary>
+            <div id="rp-change-list" class="rp-change-list"></div>
+          </details>
+          <div class="f-row">
+            <label for="rp-comment">איך הייתה החוויה? <span class="opt">(לא חובה)</span></label>
+            <textarea id="rp-comment" maxlength="1000" rows="3"
+                      placeholder="איך היה, מה השתנה, האם החדר עבר או נסגר…"></textarea>
+            <p class="hint">הטקסט יופיע באתר אחרי בדיקה קצרה.</p>
           </div>
-        </fieldset>
-        <div id="rp-clean"></div>
-        <details id="rp-changes" class="rp-changes">
-          <summary>משהו השתנה? עדכון פרטים</summary>
-          <div id="rp-change-list" class="rp-change-list"></div>
-        </details>
-        <div class="f-row">
-          <label for="rp-comment">איך הייתה החוויה? <span class="opt">(לא חובה)</span></label>
-          <textarea id="rp-comment" maxlength="1000" rows="3"
-                    placeholder="איך היה, מה השתנה, האם החדר עבר או נסגר…"></textarea>
-          <p class="hint">הטקסט יופיע באתר אחרי בדיקה קצרה.</p>
-        </div>
-        <div class="hp" aria-hidden="true">
-          <label for="rp-website">Website</label>
-          <input id="rp-website" type="text" tabindex="-1" autocomplete="off">
+          <div class="hp" aria-hidden="true">
+            <label for="rp-website">Website</label>
+            <input id="rp-website" type="text" tabindex="-1" autocomplete="off">
+          </div>
         </div>
         <p id="rp-error" class="form-error" role="alert" hidden></p>
         <button type="submit" id="rp-submit" class="btn btn-primary">שמירה</button>
@@ -313,8 +315,8 @@
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="js/util.js?v=6a141169"></script>
   <script src="js/db.js?v=b7025ec9"></script>
-  <script src="js/report.js?v=515bfbb3"></script>
-  <script src="js/app.js?v=404ffacc"></script>
+  <script src="js/report.js?v=4edfe9e4"></script>
+  <script src="js/app.js?v=7b2531a3"></script>
   <script src="js/addplace.js?v=8eb760be"></script>
 </body>
 </html>
