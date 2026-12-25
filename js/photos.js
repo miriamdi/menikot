@@ -24,23 +24,30 @@
   function picker(input, box, showError) {
     let photos = [];              // [{blob, url, path}]; path is set once uploaded
     let round = 0;                // goes up on reset, so photos still being prepared are dropped
+    let preparing = 0;            // batches still being shrunk; the forms wait for them before sending
 
     input.addEventListener("change", async e => {
       const files = [...e.target.files], mine = round;
       e.target.value = "";
+      if (!files.length) return;
       showError("");
+      preparing++;
+      let problem = "";
       for (const f of files) {
-        if (photos.length >= MAX_PHOTOS) { showError("אפשר להוסיף עד " + MAX_PHOTOS + " תמונות."); break; }
-        if (!f.type.startsWith("image/")) continue;
+        if (photos.length >= MAX_PHOTOS) { problem = "אפשר להוסיף עד " + MAX_PHOTOS + " תמונות."; break; }
         try {
           const blob = await shrink(f);
           if (mine !== round) return;
           if (photos.length < MAX_PHOTOS) photos.push({ blob, url: URL.createObjectURL(blob), path: null });
         } catch (err) {
           console.warn(err);
-          showError("לא הצלחנו לפתוח את אחת התמונות. נסו תמונה אחרת.");
+          if (mine !== round) return;
+          // also reached for files the browser can't read, such as iPhone HEIC photos on Windows
+          problem = "לא הצלחנו לפתוח את התמונה " + f.name + ". נסו תמונה בפורמט JPG או PNG.";
         }
       }
+      preparing--;
+      showError(problem);
       draw();
     });
 
@@ -68,8 +75,10 @@
 
     return {
       count: () => photos.length,
+      busy: () => preparing > 0,
       reset() {
         round++;
+        preparing = 0;
         photos.forEach(p => URL.revokeObjectURL(p.url));
         photos = [];
         draw();

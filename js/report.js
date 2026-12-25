@@ -74,6 +74,7 @@
   form.addEventListener("submit", async e => {
     e.preventDefault();
     showError("");
+    if (photos.busy()) { showError("התמונות עוד בהכנה. נסו שוב בעוד רגע."); return; }
     const report = {};
     if (picked("rating")) report.rating = Number(picked("rating"));
     const comment = $("rp-comment").value.trim();

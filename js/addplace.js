@@ -174,6 +174,7 @@
     // spam trap filled in → pretend it worked, send nothing
     if ($("f-website").value) { form.hidden = true; $("add-done").hidden = false; return; }
 
+    if (photos.busy()) { showError("התמונות עוד בהכנה. נסו שוב בעוד רגע."); return; }
     if (!window.MDB.hasSupabase()) { showError("שליחת מקומות לא זמינה כרגע."); return; }
     const name = text("f-name", 120);
     if (!name || name.length < 2) { showError("נא לכתוב את שם המקום."); $("f-name").focus(); return; }
