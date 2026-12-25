@@ -373,8 +373,8 @@
     dlg.querySelector(".sheet-close").focus();
   }
 
-  /** How many women rated, e.g. "(3)". The words are in the aria-label next to it. */
-  const raters = rate => el("span", { class: "raters", text: "(" + rate.count + ")" });
+  /** How many women rated: "דירוג 1" or "3 דירוגים". */
+  const raters = rate => el("span", { class: "raters", text: countText(rate.count, "דירוג 1", "דירוגים") });
   const ratingsText = rate => countText(rate.count, "דירוג אחד", "דירוגים");
 
   /** Only what is known, each once: [good?, text, icon (see "icons" in style.css)]. */
