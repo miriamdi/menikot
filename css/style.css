@@ -12,30 +12,30 @@
 :root {
   --title-font: "Bellefair", "Heebo", serif; /* one weight only: keep titles at 400 */
   /* "elegant and natural": cream, soft pink, rose and olive green */
-  --header: #FBF4EC;         /* cream */
-  --primary: #A95C6E;        /* dusty pink: main actions, clusters */
-  --pin: #BC7585;            /* lighter dusty pink: map pins */
-  --primary-hover: #914B5C;
-  --green: #66724D;          /* olive: "I've been here today" */
-  --green-hover: #545F3E;
-  --title: #333826;          /* headings */
-  --icon: #7A3F35;           /* line icons on pink */
-  --blush: #F8E1E0;          /* labels, chosen filters, open tab */
-  --blush-text: #8A3247;
-  --beige: #E6EADB;          /* every second label: pale sage */
-  --beige-text: #4A5535;
-  --heart: #C95F78;
-  --heart-off: #F0D3D5;
-  --bg: #FDF9F5;
+  --header: #FCEDEA;         /* blush cream */
+  --primary: #BC5467;        /* warm rose: main actions, clusters */
+  --pin: #CF6475;            /* lighter rose: map pins */
+  --primary-hover: #A34457;
+  --green: #6B7A4B;          /* olive: "I've been here today" */
+  --green-hover: #55633A;
+  --title: #3A4326;          /* headings */
+  --icon: #A3483F;           /* line icons on pink */
+  --blush: #FADCDC;          /* labels, chosen filters, open tab */
+  --blush-text: #9A2F48;
+  --beige: #E2EACD;          /* every second label: pale sage */
+  --beige-text: #46552A;
+  --heart: #DB5F78;
+  --heart-off: #F6CFD3;
+  --bg: #FFF8F5;
   --surface: #FFFFFF;
-  --sheet: #FEFAF7;
+  --sheet: #FFFAF8;
   --text: #37352D;
   --muted: #67625A;
   --comment: #55463F;        /* visitor text */
-  --primary-soft: #FAEDEB;
-  --border: #EFE6DE;         /* hairlines */
-  --line: #DCD1C8;           /* outlines of controls */
-  --focus: #66724D;
+  --primary-soft: #FDEBEA;
+  --border: #F5E1DD;         /* hairlines */
+  --line: #E8CBC7;           /* outlines of controls */
+  --focus: #6B7A4B;
   --location: #2F74D0;       /* "you are here" stays blue so it stands out on the map */
   --warn-bg: #F8EDCF;
   --warn-text: #5A4300;
@@ -102,7 +102,7 @@ button, input, textarea { letter-spacing: inherit; }
 .top-nav { display: flex; align-items: center; gap: 20px; flex: none; }
 .about-link { display: none; color: var(--green); }
 .logo { width: 46px; height: 46px; flex: none; }
-.site-name { margin: 0; font-family: var(--title-font); font-size: 2.1rem; line-height: 1; font-weight: 400; color: var(--title); }
+.site-name { margin: 0; font-family: var(--title-font); font-size: 2.4rem; line-height: 1; font-weight: 400; color: var(--title); }
 .tagline { margin: 3px 0 0; font-size: .78rem; line-height: 1.25; color: var(--muted); }
 
 @media (max-width: 374px) { /* small phones */
@@ -151,7 +151,7 @@ button, input, textarea { letter-spacing: inherit; }
   font: inherit; font-size: .93rem; color: var(--text);
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--pill); box-shadow: var(--shadow-card); cursor: pointer; }
 .chip:hover { border-color: var(--primary); color: var(--primary); }
-.chip[aria-pressed="true"] { background: var(--beige); border-color: #C6CFB2; color: var(--beige-text); }
+.chip[aria-pressed="true"] { background: var(--blush); border-color: #EFB9BE; color: var(--blush-text); }
 .chip[aria-pressed="true"]::before { content: "✓ "; }
 
 /* ---------- buttons ---------- */
@@ -161,8 +161,8 @@ button, input, textarea { letter-spacing: inherit; }
 }
 .icon-btn:hover { background: var(--primary-soft); }
 .btn { display: flex; align-items: center; justify-content: center;
-  min-height: 50px; padding: 10px 18px; border-radius: var(--pill);
-  font: inherit; font-weight: 500; text-decoration: none; text-align: center; cursor: pointer; border: 1px solid transparent; }
+  min-height: 54px; padding: 10px 18px; border-radius: var(--pill);
+  font: inherit; font-size: 1.05rem; font-weight: 500; text-decoration: none; text-align: center; cursor: pointer; border: 1px solid transparent; }
 .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-card); }
 .btn-secondary:hover { border-color: var(--green); }
 .btn-secondary { background: var(--surface); color: var(--green-hover); border-color: var(--line); }
@@ -182,13 +182,13 @@ button, input, textarea { letter-spacing: inherit; }
 /* ---------- list ---------- */
 .sort-row { display: flex; gap: 22px; padding: 2px 2px 10px; }
 .sort-btn { min-height: 44px; padding: 0; font: inherit; font-size: .95rem; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
-.sort-btn[aria-pressed="true"] { color: var(--green-hover); font-weight: 500; border-color: var(--green); }
+.sort-btn[aria-pressed="true"] { color: var(--blush-text); font-weight: 500; border-color: var(--primary); }
 .place-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .place-card { position: relative; padding: 18px 20px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
   transition: border-color .15s ease, box-shadow .15s ease; min-width: 0; }
 .place-card:hover { border-color: var(--line); box-shadow: var(--shadow-card); }
 .card-title { display: block; padding: 0; margin-inline-end: 36px; text-align: start; background: none; border: 0; cursor: pointer;
-  font-family: var(--title-font); font-size: 1.5rem; line-height: 1.2; color: var(--title); }
+  font-family: var(--title-font); font-size: 1.7rem; line-height: 1.2; color: var(--title); }
 .card-title::after { content: ""; position: absolute; inset: 0; border-radius: 18px; } /* the whole card opens the place */
 .card-title:focus-visible { outline: none; }
 .card-title:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -207,7 +207,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 }
 .card-meta { display: block; margin-top: 4px; color: var(--muted); font-size: .93rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.tag { padding: 2px 11px; border-radius: var(--pill); background: #F3EEE8; color: var(--text); font-size: .84rem; }
+.tag { padding: 2px 11px; border-radius: var(--pill); background: var(--blush); color: var(--blush-text); font-size: .9rem; }
 .tag-changing_table { background: var(--beige); color: var(--beige-text); }
 .card-comments { display: inline-flex; align-items: center; gap: 5px; margin-inline-start: auto; color: var(--green-hover); font-weight: 500; }
 .card-heart { color: var(--heart); }
@@ -227,7 +227,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
   min-height: 54px; padding: 4px 8px; font: inherit; font-size: .85rem; line-height: 1.2; color: var(--title);
   background: transparent; border: 1px solid transparent; border-radius: 12px; cursor: pointer; }
 .bar-icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.bar-btn[aria-pressed="true"] { background: var(--beige); color: var(--beige-text); font-weight: 500; }
+.bar-btn[aria-pressed="true"] { background: var(--blush); color: var(--blush-text); font-weight: 500; }
 .btn-primary:hover { background: var(--primary-hover); }
 .bar-btn-primary[aria-busy="true"] { opacity: .6; }
 
@@ -240,9 +240,9 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .sheet::backdrop { background: rgba(55, 50, 40, .42); }
 .sheet-inner { position: relative; padding: 60px 24px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; max-height: 88dvh; }
 .sheet-close { position: absolute; top: 14px; inset-inline-start: 12px; color: var(--title); }
-.place-title { margin: 0 0 8px; font-family: var(--title-font); font-weight: 400; font-size: 2.1rem; line-height: 1.1; color: var(--title); }
+.place-title { margin: 0 0 8px; font-family: var(--title-font); font-weight: 400; font-size: 2.4rem; line-height: 1.1; color: var(--title); }
 .unknown { color: var(--muted); }
-.amenities-title { margin: 18px 0 10px; font-family: var(--title-font); font-weight: 400; font-size: 1.5rem; line-height: 1.2; color: var(--title); }
+.amenities-title { margin: 18px 0 10px; font-family: var(--title-font); font-weight: 400; font-size: 1.7rem; line-height: 1.2; color: var(--title); }
 #place-room, #place-more { border-top: 1px solid var(--line); }
 #place-more { margin-top: 16px; }
 /* icons drawn before the text, in its colour */
@@ -266,9 +266,9 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 
 /* what is in the room: an icon in a pink circle, the name below */
 .amenities { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; }
-.amenities li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 16px; font-size: .92rem; line-height: 1.25; text-align: center; }
-.amenities li::before { width: 32px; height: 32px; margin-bottom: 14px; background: var(--icon); -webkit-mask-size: 32px; mask-size: 32px; z-index: 1; }
-.amenities li::after { content: ""; position: absolute; top: 0; width: 64px; height: 64px; border-radius: 50%; background: var(--blush); }
+.amenities li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 17px; font-size: 1rem; line-height: 1.25; text-align: center; }
+.amenities li::before { width: 38px; height: 38px; margin-bottom: 15px; background: var(--icon); -webkit-mask-size: 38px; mask-size: 38px; z-index: 1; }
+.amenities li::after { content: ""; position: absolute; top: 0; width: 72px; height: 72px; border-radius: 50%; background: var(--blush); }
 .amenities .v-no { color: var(--muted); }
 .amenities .v-no::before { background: #8B857B; }
 .amenities .v-no::after { background: linear-gradient(45deg, transparent 48.5%, #8B857B 48.5% 51.5%, transparent 51.5%), #F0ECE6; } /* crossed out */
@@ -282,8 +282,8 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 /* ---------- map markers ---------- */
 .pin-icon { background: none; border: 0; }
 .pin-icon svg path:first-child { fill: var(--pin); }
-.pin-icon svg { width: 36px; height: 44px; display: block; filter: drop-shadow(0 1px 2px rgba(55, 50, 40,.3)); }
-.marker-cluster-custom { background: rgba(169, 92, 110, .2); border-radius: 50%; }
+.pin-icon svg { width: 42px; height: 51px; display: block; filter: drop-shadow(0 1px 2px rgba(55, 50, 40,.3)); }
+.marker-cluster-custom { background: rgba(207, 100, 117, .28); border-radius: 50%; }
 .marker-cluster-custom div {
   width: 38px; height: 38px; margin: 4px; border-radius: 50%;
   background: var(--primary); color: #fff; font-weight: 500;
@@ -294,7 +294,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .add-bubble .leaflet-popup-content-wrapper, .add-bubble .leaflet-popup-tip { background: var(--sheet); box-shadow: var(--shadow); }
 .add-bubble .leaflet-popup-content-wrapper { border-radius: 20px; }
 .add-bubble .leaflet-popup-content { margin: 8px; font: inherit; }
-.leaflet-tile-pane { filter: grayscale(.35) sepia(.12) contrast(.55) brightness(1.31); } /* quiet map, so the pins lead */
+.leaflet-tile-pane { filter: sepia(.14) saturate(1.15) contrast(.55) brightness(1.32); } /* quiet map, so the pins lead */
 .leaflet-container .leaflet-bar { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; overflow: hidden; }
 .leaflet-container .leaflet-bar a { color: var(--text); font-weight: 400; border-color: var(--border); }
 .leaflet-container .leaflet-control-attribution a { color: var(--muted); }

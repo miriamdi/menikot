@@ -85,7 +85,7 @@
     if (!pin) {
       pin = L.marker([lat, lng], {
         draggable: true, title: "מיקום המקום", alt: "מיקום המקום",
-        icon: L.divIcon({ className: "pin-icon", html: PIN_SVG, iconSize: [36, 44], iconAnchor: [18, 43] })
+        icon: L.divIcon({ className: "pin-icon", html: PIN_SVG, iconSize: [42, 51], iconAnchor: [21, 50] })
       }).addTo(miniMap);
       pin.on("dragend", () => { const ll = pin.getLatLng(); manualPin = true; pos = { lat: ll.lat, lng: ll.lng }; });
     } else {
