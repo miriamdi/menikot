@@ -1,6 +1,6 @@
 // מניקות – "rate / something changed" form for a place that is already on the map.
 // Ratings and yes/no changes update the place right away, with today's date.
-// Free text is saved but shown only after approval (see supabase/003_place_reports.sql).
+// Free text and photos are saved but shown only after approval (see supabase/003 and 009).
 (function () {
   "use strict";
   const { el, SEATING, CLEAN, UNKNOWN } = window.M;
@@ -22,6 +22,8 @@
   const dlg = $("report-dialog");
   const form = $("report-form");
   let place = null, onSaved = null;
+  let sent = "";                  // the answers already saved, so trying again after a photo problem won't save them twice
+  const photos = window.MPhotos.picker($("rp-photos"), $("rp-previews"), showError);
 
   function showError(text) {
     $("rp-error").textContent = text;
@@ -46,6 +48,8 @@
     place = p;
     onSaved = saved;
     form.reset();
+    photos.reset();
+    sent = "";
     showError("");
     $("rp-place").textContent = p.name;
     $("rp-changes").open = false;
@@ -76,24 +80,41 @@
     if (comment) report.comment = comment;
     const changed = {};
     CHANGES.forEach(c => { const v = picked(c.key); if (v !== "") changed[c.key] = typed(v); });
-    if (!Object.keys(report).length && !Object.keys(changed).length) {
-      dlg.close(); // nothing to add: the visit itself is already recorded
-      return;
-    }
-    // spam trap filled in → close quietly, send nothing
-    if ($("rp-website").value) { dlg.close(); return; }
+    Object.assign(report, changed);
+    const told = Object.keys(report).length > 0;
+    // nothing to add (the visit itself is already recorded), or spam trap filled in → close quietly
+    if ((!told && !photos.count() && !sent) || $("rp-website").value) { dlg.close(); return; }
 
-    $("rp-submit").disabled = true;
+    const btn = $("rp-submit"), forPlace = place, done = onSaved;
+    const hasPhotos = photos.count() > 0;
+    const finish = () => { btn.disabled = false; btn.textContent = "שמירה"; };
+    btn.disabled = true;
     try {
-      const date = await window.MDB.reportPlace(place.id, Object.assign(report, changed));
-      if (!date) throw new Error("place not found");
-      dlg.close();
-      onSaved(Boolean(comment));
+      const answers = JSON.stringify(report);
+      if (told && answers !== sent) {
+        if (!(await window.MDB.reportPlace(forPlace.id, report))) throw new Error("place not found");
+        sent = answers;
+      }
     } catch (err) {
       console.error(err);
       showError("השליחה לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.");
-      $("rp-submit").disabled = false;
+      finish();
+      return;
     }
+    if (hasPhotos) {
+      btn.textContent = "מעלות תמונות…";
+      try {
+        if (!(await window.MDB.addPlacePhotos(forPlace.id, await photos.upload()))) throw new Error("place not found");
+      } catch (err) {
+        console.error(err);
+        showError((sent ? "הפרטים נשמרו, אבל התמונות לא נשלחו." : "התמונות לא נשלחו.") + " נסו שוב, או הסירו אותן ולחצו על שמירה.");
+        finish();
+        return;
+      }
+    }
+    finish();
+    dlg.close();
+    done({ hasComment: Boolean(comment), hasPhotos });
   });
 
   window.MReport = { open };

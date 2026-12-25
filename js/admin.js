@@ -269,15 +269,47 @@
     return box;
   }
 
+  // ------------------------------------------------------------ one photo for an existing place
+  function photoItem(r) {
+    const url = window.MDB.photoUrl(r.path);
+    const box = el("section", { class: "admin-item" }, [el("div", { class: "admin-pad add-form" }, [
+      el("p", { text: [(r.places || {}).name, formatDate(r.created_at)].filter(Boolean).join(" · ") }),
+      el("a", { attrs: { href: url, target: "_blank", rel: "noopener" } }, [
+        el("img", { class: "admin-photo", attrs: { src: url, alt: "תמונה שמחכה לאישור" } })]),
+      el("div", { class: "admin-actions" }, [
+        button("פרסום", "btn-primary", async () => {
+          if (!(await api("/rest/v1/rpc/approve_place_photo", { method: "POST", body: JSON.stringify({ p_photo: r.id }) }))) {
+            throw new Error("התמונה כבר טופלה");
+          }
+          box.remove();
+          say("התמונה פורסמה.");
+        }),
+        button("מחיקה", "btn-danger", async () => {
+          // only while it is still waiting, so a photo published in another window is never deleted
+          const rows = await api("/rest/v1/place_photos?status=eq.pending&id=eq." + r.id, {
+            method: "DELETE", headers: { Prefer: "return=representation" } });
+          if (!rows.length) throw new Error("התמונה כבר טופלה");
+          await deleteFiles([r.path]);
+          box.remove();
+          say("התמונה נמחקה.");
+        })
+      ])
+    ])]);
+    return box;
+  }
+
   // ------------------------------------------------------------ lists
+  const ITEMS = { comments: commentItem, photos: photoItem };
   async function load() {
     const wanted = tab;
-    const rows = await api(wanted === "comments"
+    const rows = await api(wanted === "photos"
+      ? "/rest/v1/place_photos?select=*,places(name)&status=eq.pending&order=created_at.desc"
+      : wanted === "comments"
       ? "/rest/v1/place_reports?select=*,places(name)&comment_status=eq.pending&comment=not.is.null&order=created_at.desc"
       : "/rest/v1/places?select=*&status=eq." + wanted + "&order=" + (wanted === "pending" ? "created_at.desc" : "name.asc"));
     if (wanted !== tab) return; // another tab was opened meanwhile
     $("items").replaceChildren(...(rows.length
-      ? rows.map(wanted === "comments" ? commentItem : placeItem)
+      ? rows.map(r => (ITEMS[wanted] || placeItem)(r))
       : [el("p", { class: "list-empty", text: "אין כאן כלום כרגע." })]));
   }
 

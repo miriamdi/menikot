@@ -14,8 +14,9 @@ Plain HTML/CSS/JavaScript – no build step.
 | `js/db.js` | Loads places from the database, or from the saved copy if it's down |
 | `js/app.js` | Map, list, search, filters, sorting, "near me", place details |
 | `js/addplace.js` | "Add a place" form (new places wait for approval) |
+| `js/photos.js` | Choosing, shrinking and uploading photos (used by both forms) |
 | `js/report.js` | "Rate / something changed" form for existing places |
-| `supabase/*.sql` | Database setup; run in order: `setup.sql`, then `002` to `008` (`006` explains the two private settings: admin email and Resend key) |
+| `supabase/*.sql` | Database setup; run in order: `setup.sql`, then `002` to `009` (`006` explains the two private settings: admin email and Resend key) |
 | `admin.html`, `js/admin.js`, `css/admin.css` | Admin page: log in by email link, then edit, publish or delete submissions |
 | `data/places.json` | Saved copy of approved places (fallback) |
 | `assets/` | Logo, icons, social-sharing image |
@@ -43,6 +44,7 @@ In Supabase → **Table Editor**:
 
 - New places: `places` → set `status` to `approved` (it needs `lat` and `lng` to appear on the map).
 - Comments: `place_reports` → set `comment_status` to `approved`.
+- Photos for existing places: approve them on `admin.html` → תמונות.
 - Ratings and yes/no changes go live immediately. Each one is a dated row in
   `place_reports`; its `changes` column keeps the old value, in case you want to undo it.
 

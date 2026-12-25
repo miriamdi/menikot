@@ -73,6 +73,7 @@ button, input, textarea { letter-spacing: inherit; }
   padding: 14px 20px; padding-top: max(14px, env(safe-area-inset-top));
   background: var(--header);
 }
+.logo { width: 40px; height: 40px; flex: none; }
 .site-name { margin: 0; font-size: 2.3rem; line-height: 1; font-weight: 300; color: var(--primary); }
 .tagline { margin: 4px 0 0; font-size: .8rem; line-height: 1.2; color: var(--muted); }
 
@@ -347,7 +348,7 @@ button, input, textarea { letter-spacing: inherit; }
 
 /* photos */
 .file-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.file-btn { justify-self: start; cursor: pointer; }
+.f-row > .file-btn { justify-self: start; padding: 8px 20px; cursor: pointer; }
 .file-input:focus-visible + .file-btn { outline: 2px solid var(--focus); outline-offset: 2px; }
 .previews { display: flex; flex-wrap: wrap; gap: 8px; }
 .previews:empty { display: none; }

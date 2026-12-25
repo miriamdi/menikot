@@ -145,6 +145,17 @@
     return res.json();
   }
 
+  /** Add uploaded photos to a place; they wait for approval. Returns how many, or null if the place isn't public. */
+  async function addPlacePhotos(id, paths) {
+    const res = await fetchWithTimeout(base() + "/rest/v1/rpc/add_place_photos", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ p_id: id, p_paths: paths })
+    }, 15000);
+    if (!res.ok) throw new Error("Photos HTTP " + res.status + " " + (await res.text()).slice(0, 300));
+    return res.json();
+  }
+
   async function getRows(query) {
     const res = await fetchWithTimeout(base() + "/rest/v1/" + query, { headers: authHeaders() }, 8000);
     if (!res.ok) throw new Error("Read HTTP " + res.status);
@@ -174,5 +185,5 @@
     }
   }
 
-  window.MDB = { loadPlaces, loadPlace, loadComments, loadCommentCounts, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, reportPlace };
+  window.MDB = { loadPlaces, loadPlace, loadComments, loadCommentCounts, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, reportPlace, addPlacePhotos };
 })();

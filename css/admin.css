@@ -17,3 +17,4 @@
 .admin .btn:disabled { opacity: .55; cursor: default; }
 .admin .filters { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
 .admin .notice { margin-inline: 0; }
+.admin-photo { display: block; max-width: 100%; max-height: 320px; border-radius: 12px; }

@@ -32,12 +32,13 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=96e18cfd">
+  <link rel="stylesheet" href="css/style.css?v=ab89473d">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
 
   <header class="site-header">
+    <img class="logo" src="assets/logo.svg" alt="" width="40" height="40">
     <div class="brand">
       <h1 class="site-name">מניקות</h1>
       <p class="tagline">מפת חדרי ההנקה של ישראל</p>
@@ -296,6 +297,13 @@
                     placeholder="איך היה, מה השתנה, האם החדר עבר או נסגר…"></textarea>
           <p class="hint">הטקסט יופיע באתר אחרי בדיקה קצרה.</p>
         </div>
+        <div class="f-row">
+          <label for="rp-photos">תמונות <span class="opt">(לא חובה)</span></label>
+          <input id="rp-photos" type="file" accept="image/*" multiple class="file-input">
+          <label for="rp-photos" class="btn btn-secondary btn-small file-btn">הוספת תמונות</label>
+          <p class="hint">בלי אנשים בתמונה, בבקשה. מידע המיקום מוסר אוטומטית, והתמונות יופיעו אחרי בדיקה.</p>
+          <div id="rp-previews" class="previews"></div>
+        </div>
         <div class="hp" aria-hidden="true">
           <label for="rp-website">Website</label>
           <input id="rp-website" type="text" tabindex="-1" autocomplete="off">
@@ -312,9 +320,10 @@
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="js/util.js?v=6a141169"></script>
-  <script src="js/db.js?v=b7025ec9"></script>
-  <script src="js/report.js?v=515bfbb3"></script>
-  <script src="js/app.js?v=be76b052"></script>
-  <script src="js/addplace.js?v=8eb760be"></script>
+  <script src="js/db.js?v=7892faee"></script>
+  <script src="js/photos.js?v=1b373aa7"></script>
+  <script src="js/report.js?v=d263cfe3"></script>
+  <script src="js/app.js?v=12dd0bb4"></script>
+  <script src="js/addplace.js?v=56d3c4fd"></script>
 </body>
 </html>

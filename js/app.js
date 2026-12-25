@@ -443,7 +443,7 @@
   $("btn-tell").addEventListener("click", () => {
     const p = beenHerePlace;
     if (!p) return;
-    window.MReport.open(p, async hasComment => {
+    window.MReport.open(p, async ({ hasComment, hasPhotos }) => {
       try {
         const fresh = await window.MDB.loadPlace(p.id);
         if (fresh) Object.assign(p, clean(fresh));
@@ -451,7 +451,9 @@
       render({ fit: false });
       openPlace(p, lastOpener);
       $("btn-tell").hidden = true;
-      $("been-here-msg").textContent = "תודה! העדכון נשמר." + (hasComment ? " הטקסט יופיע אחרי בדיקה." : "");
+      $("been-here-msg").textContent = "תודה! העדכון נשמר." +
+        (hasComment && hasPhotos ? " הטקסט והתמונות יופיעו אחרי בדיקה."
+          : hasPhotos ? " התמונות יופיעו אחרי בדיקה." : hasComment ? " הטקסט יופיע אחרי בדיקה." : "");
     });
   });
 

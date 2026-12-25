@@ -5,16 +5,13 @@
   const { isValidCoord } = window.M;
   const $ = id => document.getElementById(id);
 
-  const MAX_PHOTOS = 4;
-  const MAX_SIDE = 1600;          // photos are shrunk to at most 1600px on the long side
-  const JPEG_QUALITY = 0.82;
   const NOMINATIM = "https://nominatim.openstreetmap.org/";
 
   const dlg = $("add-dialog");
   const form = $("add-form");
   let pos = null;                 // {lat, lng} chosen for the place
   let city = null;                // from geocoding
-  let photos = [];                // [{blob, url}]
+  const photos = window.MPhotos.picker($("f-photos"), $("f-previews"), showError);
   let manualPin = false;          // she placed the pin herself, so editing the address keeps it
   let miniMap = null, pin = null;
 
@@ -30,9 +27,7 @@
 
   function resetForm() {
     form.reset();
-    photos.forEach(p => URL.revokeObjectURL(p.url));
-    photos = [];
-    renderPreviews();
+    photos.reset();
     pos = null; city = null; manualPin = false;
     if (pin) { pin.remove(); pin = null; }
     $("f-map").hidden = true;
@@ -164,62 +159,6 @@
   form.querySelectorAll('input[name="rating"]').forEach(r =>
     r.addEventListener("change", () => { $("rating-word").textContent = WORDS[r.value] || ""; }));
 
-  // ------------------------------------------------------------ photos
-  // Each photo is redrawn into a new, smaller JPEG. This also removes hidden
-  // information stored in the original file, such as the GPS location it was taken at.
-  async function shrink(file) {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
-    const canvas = document.createElement("canvas");
-    canvas.width = w; canvas.height = h;
-    canvas.getContext("2d").drawImage(bmp, 0, 0, w, h);
-    if (bmp.close) bmp.close();
-    return new Promise((resolve, reject) =>
-      canvas.toBlob(b => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/jpeg", JPEG_QUALITY));
-  }
-
-  $("f-photos").addEventListener("change", async e => {
-    const files = [...e.target.files];
-    e.target.value = "";
-    showError("");
-    for (const f of files) {
-      if (photos.length >= MAX_PHOTOS) { showError("אפשר להוסיף עד " + MAX_PHOTOS + " תמונות."); break; }
-      if (!f.type.startsWith("image/")) continue;
-      try {
-        const blob = await shrink(f);
-        photos.push({ blob, url: URL.createObjectURL(blob) });
-      } catch (err) {
-        console.warn(err);
-        showError("לא הצלחנו לפתוח את אחת התמונות. נסו תמונה אחרת.");
-      }
-    }
-    renderPreviews();
-  });
-
-  function renderPreviews() {
-    const box = $("f-previews");
-    box.replaceChildren(...photos.map((p, i) => {
-      const img = document.createElement("img");
-      img.src = p.url;
-      img.alt = "תמונה " + (i + 1);
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "preview-remove";
-      rm.textContent = "✕";
-      rm.setAttribute("aria-label", "הסרת תמונה " + (i + 1));
-      rm.addEventListener("click", () => {
-        URL.revokeObjectURL(p.url);
-        photos.splice(i, 1);
-        renderPreviews();
-      });
-      const wrap = document.createElement("div");
-      wrap.className = "preview";
-      wrap.append(img, rm);
-      return wrap;
-    }));
-  }
-
   // ------------------------------------------------------------ submit
   function radio(name) {
     const r = form.querySelector('input[name="' + name + '"]:checked');
@@ -243,10 +182,9 @@
 
     const btn = $("f-submit");
     btn.disabled = true;
-    btn.textContent = photos.length ? "מעלות תמונות…" : "שולחות…";
+    btn.textContent = photos.count() ? "מעלות תמונות…" : "שולחות…";
     try {
-      const paths = [];
-      for (const p of photos) paths.push(await window.MDB.uploadPhoto(p.blob));
+      const paths = await photos.upload();
       btn.textContent = "שולחות…";
 
       const lock = radio("has_lock");
