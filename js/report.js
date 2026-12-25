@@ -1,6 +1,4 @@
-// מניקות – "I've been here today" form for a place that is already on the map.
-// Saving it as is only updates the date of the last visit. "Tell us more" opens the
-// optional part: rating, what changed and a comment.
+// מניקות – "rate / something changed" form for a place that is already on the map.
 // Ratings and yes/no changes update the place right away, with today's date.
 // Free text is saved but shown only after approval (see supabase/003_place_reports.sql).
 (function () {
@@ -23,7 +21,7 @@
 
   const dlg = $("report-dialog");
   const form = $("report-form");
-  let place = null, onVisit = null, onSaved = null;
+  let place = null, onSaved = null;
 
   function showError(text) {
     $("rp-error").textContent = text;
@@ -44,22 +42,9 @@
     ]);
   }
 
-  function showMore(on) {
-    $("rp-more").hidden = !on;
-    $("rp-tell").hidden = on;
-    $("rp-tell").setAttribute("aria-expanded", String(on));
-  }
-  $("rp-tell").addEventListener("click", () => {
-    showMore(true);
-    form.querySelector('input[name="rating"][value="1"]').focus(); // the button is gone, so move on to the first question
-  });
-
-  /** visit(): records the visit, throws if it can't. saved({ told, hasComment }): runs after everything was saved. */
-  function open(p, visit, saved) {
+  function open(p, saved) {
     place = p;
-    onVisit = visit;
     onSaved = saved;
-    showMore(false);
     form.reset();
     showError("");
     $("rp-place").textContent = p.name;
@@ -91,17 +76,19 @@
     if (comment) report.comment = comment;
     const changed = {};
     CHANGES.forEach(c => { const v = picked(c.key); if (v !== "") changed[c.key] = typed(v); });
-    Object.assign(report, changed);
-    const told = Object.keys(report).length > 0;
+    if (!Object.keys(report).length && !Object.keys(changed).length) {
+      dlg.close(); // nothing to add: the visit itself is already recorded
+      return;
+    }
     // spam trap filled in → close quietly, send nothing
     if ($("rp-website").value) { dlg.close(); return; }
 
     $("rp-submit").disabled = true;
     try {
-      await onVisit();
-      if (told && !(await window.MDB.reportPlace(place.id, report))) throw new Error("place not found");
+      const date = await window.MDB.reportPlace(place.id, Object.assign(report, changed));
+      if (!date) throw new Error("place not found");
       dlg.close();
-      onSaved({ told, hasComment: Boolean(comment) });
+      onSaved(Boolean(comment));
     } catch (err) {
       console.error(err);
       showError("השליחה לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.");

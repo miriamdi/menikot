@@ -387,18 +387,15 @@
     } catch (e) { console.warn(e); }
   }
 
-  // "I've been here today": opens a small form. Saving it records the visit (the last-update date);
-  // rating, changes and a comment are optional. The visit counts once per place per day on this
-  // device (kept only in this browser).
+  // "I've been here today": records the visit, then offers the rate / comment / change form.
+  // The visit counts once per place per day on this device (kept only in this browser).
   const VISIT_KEY = id => "menikot-visited-" + id;
   function todayIso() {
     const d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
-  const visited = new Map(); // place id -> day; for browsers that don't allow localStorage
   function visitedToday(p) {
-    if (visited.get(p.id) === todayIso()) return true;
-    try { return localStorage.getItem(VISIT_KEY(p.id)) === todayIso(); } catch (e) { return false; }
+    try { return localStorage.getItem(VISIT_KEY(p.id)) === todayIso(); } catch (e) { return false; } // private mode
   }
   let beenHerePlace = null;
   function setupBeenHere(p) {
@@ -406,36 +403,55 @@
     $("been-here").hidden = !canVisit;
     beenHerePlace = canVisit ? p : null;
     $("been-here-msg").textContent = "";
+    $("btn-tell").hidden = !visitedToday(p); // she can still come back and tell more
   }
 
-  /** Record a visit unless there was one today. Throws if it can't be saved. */
+  const visitsInProgress = new Set();
   async function markVisit(p) {
-    if (visitedToday(p)) return;
-    const d = await window.MDB.markVisited(p.id);
-    if (!d) throw new Error("not updated");
-    p.last_used = d;
-    p.updated_at = new Date().toISOString();
-    p.visit_count = (Number(p.visit_count) || 0) + 1;
-    visited.set(p.id, todayIso());
-    try { localStorage.setItem(VISIT_KEY(p.id), todayIso()); } catch (e) { /* ignore */ }
+    if (visitedToday(p)) {
+      $("been-here-msg").textContent = "תודה! הביקור שלך היום כבר נרשם.";
+      return;
+    }
+    if (visitsInProgress.has(p.id)) return;
+    visitsInProgress.add(p.id);
+    let message = "תודה! הביקור נרשם.";
+    try {
+      const d = await window.MDB.markVisited(p.id);
+      if (!d) throw new Error("not updated");
+      p.last_used = d;
+      p.updated_at = new Date().toISOString();
+      p.visit_count = (Number(p.visit_count) || 0) + 1;
+      try { localStorage.setItem(VISIT_KEY(p.id), todayIso()); } catch (e) { /* ignore */ }
+    } catch (e) {
+      console.warn(e);
+      message = "לא הצלחנו לרשום את הביקור כרגע. נסו שוב בעוד רגע.";
+    }
+    visitsInProgress.delete(p.id);
+    if (beenHerePlace !== p) return; // another place was opened meanwhile
+    drawDates(p);
+    if (!$("been-here-msg").textContent) $("been-here-msg").textContent = message; // unless the form was already sent
   }
 
   $("btn-been-here").addEventListener("click", () => {
     const p = beenHerePlace;
     if (!p) return;
-    const again = visitedToday(p);
-    window.MReport.open(p, () => markVisit(p), async ({ told, hasComment }) => {
-      if (told) {
-        try {
-          const fresh = await window.MDB.loadPlace(p.id);
-          if (fresh) Object.assign(p, clean(fresh));
-        } catch (e) { console.warn(e); } // saved anyway; the next page load shows it
-      }
+    $("been-here-msg").textContent = "";
+    $("btn-tell").hidden = false;
+    markVisit(p);
+  });
+
+  $("btn-tell").addEventListener("click", () => {
+    const p = beenHerePlace;
+    if (!p) return;
+    window.MReport.open(p, async hasComment => {
+      try {
+        const fresh = await window.MDB.loadPlace(p.id);
+        if (fresh) Object.assign(p, clean(fresh));
+      } catch (e) { console.warn(e); } // saved anyway; the next page load shows it
       render({ fit: false });
       openPlace(p, lastOpener);
-      $("been-here-msg").textContent = told
-        ? "תודה! העדכון נשמר." + (hasComment ? " הטקסט יופיע אחרי בדיקה." : "")
-        : again ? "תודה! הביקור שלך היום כבר נרשם." : "תודה! הביקור נרשם.";
+      $("btn-tell").hidden = true;
+      $("been-here-msg").textContent = "תודה! העדכון נשמר." + (hasComment ? " הטקסט יופיע אחרי בדיקה." : "");
     });
   });
 
