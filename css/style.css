@@ -8,24 +8,24 @@
 @font-face { font-family: "Heebo"; src: url("../vendor/fonts/heebo-latin-500.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC, U+2122; }
 
 :root {
-  /* "nude makeup": nude, cocoa, blush, olive and rose */
-  --header: #E8D3C4;         /* nude */
+  /* "touch of pink": soft pink, cocoa, beige and rose */
+  --header: #F7D3D6;         /* soft pink */
   --primary: #7A4A42;        /* cocoa: buttons, names, links */
   --primary-hover: #623A33;
-  --blush: #F2C9C2;          /* labels, chosen filters, "I've been here" */
-  --blush-text: #7C342C;
-  --olive: #DCD9C0;          /* every second label, open tab */
-  --olive-text: #4F4B2B;
-  --heart: #C2596B;          /* rose */
-  --heart-off: #EBD3CC;
-  --bg: #FDF9F5;
+  --blush: #F9D9DC;          /* labels, chosen filters, "I've been here" */
+  --blush-text: #82344A;
+  --beige: #EFE0D2;          /* every second label, open tab */
+  --beige-text: #634632;
+  --heart: #D9587F;          /* rose */
+  --heart-off: #F3D3DA;
+  --bg: #FFF9F8;
   --surface: #FFFFFF;
   --text: #3D2C28;
-  --muted: #65504A;
+  --muted: #6B514C;
   --comment: #6B3B35;       /* visitor text */
-  --primary-soft: #F8EBE3;
-  --border: #F1E4DB;         /* hairlines */
-  --line: #DCC3B5;           /* outlines of controls */
+  --primary-soft: #FCECEC;
+  --border: #F5E3E2;         /* hairlines */
+  --line: #E5C5C5;           /* outlines of controls */
   --focus: #7A4A42;
   --location: #3D6FA8;       /* "you are here" stays blue so it stands out on the map */
   --warn-bg: #F8EDCF;
@@ -145,7 +145,7 @@ button, input, textarea { letter-spacing: inherit; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
 .card-tags .tag { padding: 2px 10px; border-radius: var(--pill); background: var(--blush); color: var(--blush-text); font-size: .84rem; }
-.card-tags .tag:nth-child(2n) { background: var(--olive); color: var(--olive-text); }
+.card-tags .tag:nth-child(2n) { background: var(--beige); color: var(--beige-text); }
 .list-empty { text-align: center; color: var(--muted); padding: 24px 8px; }
 
 /* ---------- credit footer ---------- */
@@ -172,7 +172,7 @@ button, input, textarea { letter-spacing: inherit; }
   min-height: 48px; font: inherit; font-weight: 500; color: var(--muted);
   background: transparent; border: 1px solid transparent; border-radius: var(--pill); cursor: pointer; }
 .bar-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.bar-btn[aria-pressed="true"] { background: var(--olive); color: var(--olive-text); }
+.bar-btn[aria-pressed="true"] { background: var(--beige); color: var(--beige-text); }
 .bar-btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
 .bar-btn-primary:hover, .btn-primary:hover { background: var(--primary-hover); }
 .bar-btn-primary[aria-busy="true"] { opacity: .7; }
