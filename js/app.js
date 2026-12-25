@@ -209,6 +209,9 @@
   }
 
   function render(opts) {
+    const ul = $("place-list");
+    // the card the open place was opened from: its button is about to be replaced
+    const openedFrom = lastOpener && state.visible[[...ul.children].findIndex(li => li.contains(lastOpener))];
     applyFilters();
     const list = state.visible;
 
@@ -217,8 +220,8 @@
     cluster.addLayers(list.map(p => markers.get(p.id)));
 
     // list
-    const ul = $("place-list");
     ul.replaceChildren(...list.map(placeCard));
+    if (openedFrom && list.includes(openedFrom)) lastOpener = ul.children[list.indexOf(openedFrom)].querySelector("button");
     $("list-empty").hidden = list.length > 0;
 
     // count (announced to screen readers)
@@ -426,6 +429,7 @@
       p.updated_at = new Date().toISOString();
       p.visit_count = (Number(p.visit_count) || 0) + 1;
       try { localStorage.setItem(VISIT_KEY(p.id), todayIso()); } catch (e) { /* ignore */ }
+      render({ fit: false }); // move it to its new spot in the list right away
     } catch (e) {
       console.warn(e);
       message = "לא הצלחנו לרשום את הביקור כרגע. נסו שוב בעוד רגע.";
