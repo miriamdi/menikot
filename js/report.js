@@ -77,7 +77,7 @@
     const changed = {};
     CHANGES.forEach(c => { const v = picked(c.key); if (v !== "") changed[c.key] = typed(v); });
     if (!Object.keys(report).length && !Object.keys(changed).length) {
-      showError("בחרו דירוג, סמנו מה השתנה או כתבו כמה מילים.");
+      dlg.close(); // nothing to add: the visit itself was recorded when the form opened
       return;
     }
     // spam trap filled in → close quietly, send nothing

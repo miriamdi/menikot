@@ -403,7 +403,12 @@
 
   const visitsInProgress = new Set();
   async function markVisit(p) {
-    try { if (localStorage.getItem(VISIT_KEY(p.id)) === todayIso()) return; } catch (e) { /* private mode */ }
+    let already = false;
+    try { already = localStorage.getItem(VISIT_KEY(p.id)) === todayIso(); } catch (e) { /* private mode */ }
+    if (already) {
+      $("been-here-msg").textContent = "תודה! הביקור שלך היום כבר נרשם.";
+      return;
+    }
     if (visitsInProgress.has(p.id)) return;
     visitsInProgress.add(p.id);
     let message = "תודה! הביקור נרשם.";
