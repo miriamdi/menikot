@@ -279,7 +279,7 @@ button, input, textarea { letter-spacing: inherit; }
 /* ---------- I've been here ---------- */
 .been-here { display: grid; gap: 10px; margin: 4px 0 16px; }
 .btn-been { width: 100%; background: var(--blush); color: var(--blush-text); }
-.been-here-msg { margin: 0; font-size: .92rem; color: var(--text); min-height: 1.2em; }
+.been-here-msg { margin: 0; text-align: center; font-size: .92rem; color: var(--text); min-height: 1.2em; }
 .been-here-msg:empty { display: none; }
 
 

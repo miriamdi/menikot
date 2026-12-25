@@ -77,7 +77,7 @@
     const changed = {};
     CHANGES.forEach(c => { const v = picked(c.key); if (v !== "") changed[c.key] = typed(v); });
     if (!Object.keys(report).length && !Object.keys(changed).length) {
-      dlg.close(); // nothing to add: the visit itself was recorded when the form opened
+      dlg.close(); // nothing to add: the visit itself is already recorded
       return;
     }
     // spam trap filled in → close quietly, send nothing

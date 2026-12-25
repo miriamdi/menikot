@@ -387,12 +387,15 @@
     } catch (e) { console.warn(e); }
   }
 
-  // "I've been here today": records the visit and opens the rate / comment / change form.
+  // "I've been here today": records the visit, then offers the rate / comment / change form.
   // The visit counts once per place per day on this device (kept only in this browser).
   const VISIT_KEY = id => "menikot-visited-" + id;
   function todayIso() {
     const d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function visitedToday(p) {
+    try { return localStorage.getItem(VISIT_KEY(p.id)) === todayIso(); } catch (e) { return false; } // private mode
   }
   let beenHerePlace = null;
   function setupBeenHere(p) {
@@ -400,13 +403,12 @@
     $("been-here").hidden = !canVisit;
     beenHerePlace = canVisit ? p : null;
     $("been-here-msg").textContent = "";
+    $("btn-tell").hidden = !visitedToday(p); // she can still come back and tell more
   }
 
   const visitsInProgress = new Set();
   async function markVisit(p) {
-    let already = false;
-    try { already = localStorage.getItem(VISIT_KEY(p.id)) === todayIso(); } catch (e) { /* private mode */ }
-    if (already) {
+    if (visitedToday(p)) {
       $("been-here-msg").textContent = "תודה! הביקור שלך היום כבר נרשם.";
       return;
     }
@@ -434,7 +436,13 @@
     const p = beenHerePlace;
     if (!p) return;
     $("been-here-msg").textContent = "";
+    $("btn-tell").hidden = false;
     markVisit(p);
+  });
+
+  $("btn-tell").addEventListener("click", () => {
+    const p = beenHerePlace;
+    if (!p) return;
     window.MReport.open(p, async hasComment => {
       try {
         const fresh = await window.MDB.loadPlace(p.id);
@@ -442,6 +450,7 @@
       } catch (e) { console.warn(e); } // saved anyway; the next page load shows it
       render({ fit: false });
       openPlace(p, lastOpener);
+      $("btn-tell").hidden = true;
       $("been-here-msg").textContent = "תודה! העדכון נשמר." + (hasComment ? " הטקסט יופיע אחרי בדיקה." : "");
     });
   });
