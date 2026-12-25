@@ -55,7 +55,13 @@
    * Returns { places, source: "live"|"fallback", isSample, exportedAt }.
    * Throws only if both the database and the fallback file fail.
    */
-  async function loadPlaces() {
+  let early = null; // the request started below, before the rest of the page is ready
+  function loadPlaces() {
+    const started = early;
+    early = null;
+    return started || fetchPlaces();
+  }
+  async function fetchPlaces() {
     if (hasSupabase()) {
       try {
         const rows = await fromSupabase();
@@ -183,6 +189,11 @@
       rows.forEach(r => counts.set(r.place_id, (counts.get(r.place_id) || 0) + 1));
       if (rows.length < page) return counts;
     }
+  }
+
+  if (document.currentScript && "early" in document.currentScript.dataset) {
+    early = fetchPlaces();
+    early.catch(() => {}); // whoever calls loadPlaces() handles it
   }
 
   window.MDB = { loadPlaces, loadPlace, loadComments, loadCommentCounts, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, reportPlace, addPlacePhotos };

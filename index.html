@@ -30,9 +30,12 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <!-- connect early to the database (same address as in js/config.js) and to the map pictures -->
+  <link rel="preconnect" href="https://adrqzqvgvuhossvahlqi.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=707c6795">
+  <link rel="stylesheet" href="css/style.css?v=ac77e157">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
@@ -87,11 +90,13 @@
         <button type="button" class="sort-btn" data-sort="distance" aria-pressed="false">מרחק</button>
         <button type="button" class="sort-btn" data-sort="updated" aria-pressed="true">עודכן לאחרונה</button>
       </div>
+      <p class="loading" role="status">טוענת מקומות…</p>
       <ul id="place-list" class="place-list"></ul>
       <p id="list-empty" class="list-empty" hidden>לא נמצאו מקומות. נסו לשנות את החיפוש או לבטל סינון.</p>
     </section>
     <section class="map-panel" aria-label="מפה">
       <div id="map" dir="ltr"></div>
+      <p class="loading loading-map" role="status">טוענת מקומות…</p>
     </section>
   </main>
 
@@ -311,14 +316,15 @@
 
   <noscript><p class="notice">כדי להשתמש במפה צריך להפעיל JavaScript בדפדפן.</p></noscript>
 
+  <!-- first: asks for the places while the rest is still loading -->
   <script src="js/config.js?v=b4b6d0a8"></script>
+  <script data-early src="js/db.js?v=5f6dee99"></script>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="js/util.js?v=6a141169"></script>
-  <script src="js/db.js?v=7892faee"></script>
   <script src="js/photos.js?v=09d81a2b"></script>
   <script src="js/report.js?v=e0537acf"></script>
-  <script src="js/app.js?v=8b2dbb6a"></script>
+  <script src="js/app.js?v=10ded673"></script>
   <script src="js/addplace.js?v=b6be2f63"></script>
 </body>
 </html>

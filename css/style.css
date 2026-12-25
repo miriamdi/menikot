@@ -178,6 +178,12 @@ button, input, textarea { letter-spacing: inherit; }
 .layout[data-view="map"] .list-panel { display: none; }
 .layout[data-view="list"] .map-panel { display: none; }
 
+/* shown only if the places take more than a moment */
+.loading { margin: 0; padding: 20px 8px; text-align: center; color: var(--muted); animation: appear .3s .4s backwards; }
+.loading-map { position: absolute; z-index: 900; top: 16px; left: 50%; transform: translateX(-50%); padding: 8px 20px;
+  background: var(--surface); border-radius: var(--pill); box-shadow: var(--shadow); white-space: nowrap; }
+@keyframes appear { from { opacity: 0; } }
+
 /* ---------- list ---------- */
 .sort-row { display: flex; gap: 22px; padding: 2px 2px 10px; }
 .sort-btn { min-height: 44px; padding: 0; font: inherit; font-size: .95rem; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }

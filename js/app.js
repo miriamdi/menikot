@@ -75,29 +75,74 @@
     alertTimer = setTimeout(() => { a.hidden = true; }, 9000);
   }
 
-  async function init() {
+  // The places from the last visit are kept in this browser, so they can be shown at once
+  // while the fresh list is on its way.
+  const CACHE_KEY = "menikot-places";
+  function readCache() {
     try {
-      const res = await window.MDB.loadPlaces();
-      state.places = res.places.map(clean).filter(Boolean);
-      state.isSample = res.isSample;
-      state.live = res.source === "live";
-      const notes = [];
-      if (res.isSample) notes.push("⚠️ שימו לב: כל המקומות כאן בדויים – נתוני דוגמה לבדיקת האתר בלבד.");
-      if (res.source === "fallback") {
-        const d = formatDate(res.exportedAt);
-        notes.push("המאגר אינו זמין כרגע, ולכן מוצגת רשימה שמורה" + (d ? " (מעודכנת ל-" + d + ")" : "") +
-          ". ייתכן שחסרים בה מקומות חדשים. נסו שוב מאוחר יותר.");
-      }
-      showNotice(notes.join(" "));
-      state.places.forEach(p => {
-        const m = L.marker([p.lat, p.lng], { icon: pinIcon, title: p.name, alt: p.name, keyboard: true });
-        m.on("click", () => openPlace(p, null));
-        markers.set(p.id, m);
-      });
-      render({ fit: false });
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+      return c && Array.isArray(c.places) && c.places.length ? c : null;
+    } catch (e) { return null; }
+  }
+  function writeCache(places) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), places })); } catch (e) { /* full, or private mode */ }
+  }
+
+  /** Show this list. Places already on the page keep their object, so an open place or form still works. */
+  function setPlaces(rows) {
+    const known = new Map(state.places.map(p => [p.id, p]));
+    state.places = rows.map(clean).filter(Boolean).map(p => (known.has(p.id) ? Object.assign(known.get(p.id), p) : p));
+    const ids = new Set(state.places.map(p => p.id));
+    [...markers.keys()].forEach(id => { if (!ids.has(id)) markers.delete(id); });
+    state.places.forEach(p => {
+      if (markers.has(p.id)) { markers.get(p.id).setLatLng([p.lat, p.lng]); return; }
+      const m = L.marker([p.lat, p.lng], { icon: pinIcon, title: p.name, alt: p.name, keyboard: true });
+      m.on("click", () => openPlace(p, null));
+      markers.set(p.id, m);
+    });
+    document.querySelectorAll(".loading").forEach(n => { n.hidden = true; });
+    render({ fit: false });
+  }
+
+  const oldListNotice = when => {
+    const d = formatDate(when);
+    return "המאגר אינו זמין כרגע, ולכן מוצגת רשימה שמורה" + (d ? " (מעודכנת ל-" + d + ")" : "") +
+      ". ייתכן שחסרים בה מקומות חדשים. נסו שוב מאוחר יותר.";
+  };
+
+  async function init() {
+    const cache = readCache();
+    if (cache) {
+      state.live = true; // these came from the database; corrected below if it can't be reached now
+      setPlaces(cache.places);
       loadCommentCounts();
-    } catch (e) {
-      console.error(e);
+    }
+    let res = null;
+    try {
+      res = await window.MDB.loadPlaces();
+    } catch (e) { console.error(e); }
+    while (closeRating) await new Promise(r => setTimeout(r, 300)); // don't redraw under her finger
+
+    if (res && res.source === "live") {
+      state.live = true;
+      writeCache(res.places);
+      if (!cache || JSON.stringify(cache.places) !== JSON.stringify(res.places)) setPlaces(res.places);
+      loadCommentCounts();
+      return;
+    }
+    state.live = false;
+    if (cache && !(res && Date.parse(res.exportedAt) > cache.at)) { // the last visit is newer than the saved file
+      render({ fit: false });
+      showNotice(oldListNotice(cache.at));
+    } else if (res) {
+      state.isSample = res.isSample;
+      setPlaces(res.places);
+      showNotice([
+        res.isSample ? "⚠️ שימו לב: כל המקומות כאן בדויים – נתוני דוגמה לבדיקת האתר בלבד." : "",
+        res.source === "fallback" ? oldListNotice(res.exportedAt) : ""
+      ].filter(Boolean).join(" "));
+    } else {
+      document.querySelectorAll(".loading").forEach(n => { n.hidden = true; });
       showNotice("מצטערות, לא הצלחנו לטעון את רשימת המקומות כרגע. בדקו את החיבור לאינטרנט ונסו לרענן את העמוד.", true);
       $("result-count").textContent = "";
     }
@@ -152,12 +197,15 @@
     return box;
   }
 
+  let countsLoading = false;
   async function loadCommentCounts() {
-    if (!state.live || state.commentCounts) return;
+    if (!state.live || state.commentCounts || countsLoading) return;
+    countsLoading = true;
     try {
       state.commentCounts = await window.MDB.loadCommentCounts();
       document.querySelectorAll("#place-list .card-comments").forEach((box, i) => drawCommentCount(box, state.visible[i]));
     } catch (e) { console.warn(e); }
+    countsLoading = false;
   }
 
   function applyFilters() {
