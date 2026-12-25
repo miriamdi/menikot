@@ -206,7 +206,6 @@
         name,
         address: text("f-address", 200),
         city: city ? String(city).slice(0, 60) : null,
-        floor_directions: text("f-floor", 300),
         experience: text("f-experience", 1000),
         lat: Math.round(pos.lat * 1e6) / 1e6,
         lng: Math.round(pos.lng * 1e6) / 1e6,

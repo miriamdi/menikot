@@ -118,7 +118,8 @@
   /** The moment to sort by, in ms: updated_at is exact; without it, the latest date we have. */
   const updatedTime = p => time(p.updated_at) || Math.max(time(p.created_at), time(updatedOf(p)));
   /** Everything shown under "what visitors wrote", including the text from whoever added the place. */
-  const commentsOf = p => [p.notes, p.experience].filter(Boolean).length +
+  const ownTexts = p => [p.notes, p.experience, p.floor_directions].filter(Boolean);
+  const commentsOf = p => ownTexts(p).length +
     ((state.commentCounts && state.commentCounts.get(p.id)) || 0);
 
   // best first (ties go by city and name)
@@ -284,7 +285,7 @@
 
   // One card: name, where, up to a few labels, then when it was updated and its rating.
   function placeCard(p) {
-    const where = [p.city, p._dist != null ? formatDistance(p._dist) : null, p.floor_directions].filter(Boolean).join(" · ");
+    const where = [p.city, p._dist != null ? formatDistance(p._dist) : null].filter(Boolean).join(" · ");
     const tags = AMENITIES.filter(a => a.filter && p[a.key] === true)
       .map(a => el("span", { class: "tag tag-" + a.key, text: a.label }));
     if (CLEAN[p.cleanliness]) tags.push(el("span", { class: "tag", text: CLEAN[p.cleanliness] }));
@@ -333,8 +334,6 @@
     drawDates(p);
     $("place-address").textContent = [fullAddress(p), p._dist != null ? formatDistance(p._dist) + " ממך" : null]
       .filter(Boolean).join(" · ");
-    $("place-floor").textContent = p.floor_directions || "";
-    $("place-floor").hidden = !p.floor_directions;
     const known = features(p);
     // what is in the room: round icons; everything else: rows below
     const items = list => list.map(f => el("li", { class: "icon-" + f[2] + (f[0] ? "" : " v-no"), text: f[1] }));
@@ -422,11 +421,11 @@
   }
 
   // Visitor comments, newest first, each with its date. The last ones are what
-  // whoever added the place wrote: the description and her impression (dated when it was added).
+  // whoever added the place wrote: the description, her impression and how to get there (dated when it was added).
   let commentsFor = null;
   async function renderComments(p) {
     const box = $("place-comments");
-    const first = [p.notes, p.experience].filter(Boolean).map((comment, i) =>
+    const first = ownTexts(p).map((comment, i) =>
       ({ comment, created_at: p.created_at, rating: i === 0 ? p.rating : null })); // her rating once
     const draw = rows => {
       box.replaceChildren(

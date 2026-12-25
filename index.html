@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=8ccf8108">
+  <link rel="stylesheet" href="css/style.css?v=a2592a78">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
@@ -115,7 +115,6 @@
       <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
       <h2 id="place-title" class="place-title"></h2>
       <p id="place-address" class="place-address"></p>
-      <p id="place-floor" class="place-floor" hidden></p>
       <hr class="place-line">
       <p id="place-dates" class="place-dates"></p>
       <div class="place-score">
@@ -173,12 +172,6 @@
           <button type="button" id="f-here" class="link-btn">אני נמצאת שם עכשיו</button>
           <div id="f-map" class="mini-map" dir="ltr" hidden></div>
           <p id="f-map-hint" class="hint" hidden>אפשר לגרור את הסיכה או ללחוץ על המפה כדי לדייק את המיקום.</p>
-        </div>
-
-        <div class="f-row">
-          <label for="f-floor">קומה / איך מגיעות <span class="opt">(לא חובה)</span></label>
-          <input id="f-floor" name="floor_directions" type="text" maxlength="300" autocomplete="off"
-                 placeholder="למשל: קומה 2, ליד השירותים">
         </div>
 
         <fieldset class="f-row">
@@ -243,7 +236,7 @@
         <div class="f-row">
           <label for="f-experience">איך הייתה החוויה? והערות אחרות <span class="opt">(לא חובה)</span></label>
           <textarea id="f-experience" name="experience" maxlength="1000" rows="3"
-                    placeholder="היה נעים? שקט? מה עוד כדאי לדעת? שעות, טיפים…"></textarea>
+                    placeholder="באיזו קומה? היה נעים? שקט? מה עוד כדאי לדעת?"></textarea>
         </div>
 
         <div class="f-row">
@@ -325,7 +318,7 @@
   <script src="js/db.js?v=7892faee"></script>
   <script src="js/photos.js?v=09d81a2b"></script>
   <script src="js/report.js?v=e0537acf"></script>
-  <script src="js/app.js?v=62bae18d"></script>
-  <script src="js/addplace.js?v=5523327f"></script>
+  <script src="js/app.js?v=8b2dbb6a"></script>
+  <script src="js/addplace.js?v=b6be2f63"></script>
 </body>
 </html>
