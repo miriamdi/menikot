@@ -305,9 +305,9 @@
       el("span", { class: "card-foot" }, [
         el("span", { text: ago ? "עודכן " + ago : "" }),
         cardComments(p),
-        rate.avg ? el("span", {}, [
-          el("span", { text: rate.avg.toFixed(1) + " ★", attrs: { role: "img", "aria-label": "דירוג " + rate.avg.toFixed(1) + " מתוך 5" } }),
-          " · " + ratingsText(rate)
+        rate.avg ? el("span", { class: "card-rating",
+          attrs: { role: "img", "aria-label": "דירוג " + rate.avg.toFixed(1) + " מתוך 5, " + ratingsText(rate) } }, [
+          rate.avg.toFixed(1) + " ", el("span", { class: "card-heart", text: "♥" }), " (" + rate.count + ")"
         ]) : null
       ])
     ]);

@@ -209,6 +209,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .tag { padding: 2px 11px; border-radius: var(--pill); background: #F3EEE8; color: var(--text); font-size: .84rem; }
 .tag-changing_table { background: var(--beige); color: var(--beige-text); }
 .card-comments { display: inline-flex; align-items: center; gap: 5px; margin-inline-start: auto; color: var(--green-hover); font-weight: 500; }
+.card-heart { color: var(--heart); }
 .card-comments svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: .84rem; color: var(--muted); }
 .list-empty { text-align: center; color: var(--muted); padding: 24px 8px; }
