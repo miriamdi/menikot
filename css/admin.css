@@ -15,6 +15,5 @@
 .admin-actions .btn { flex: 1 1 auto; }
 .btn-danger { background: transparent; color: #7A2A1E; border-color: #7A2A1E; }
 .admin .btn:disabled { opacity: .55; cursor: default; }
-.admin .filters { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
 .admin .notice { margin-inline: 0; }
 .admin-photo { display: block; max-width: 100%; max-height: 320px; border-radius: 12px; }

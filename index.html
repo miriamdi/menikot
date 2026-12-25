@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=3589872e">
+  <link rel="stylesheet" href="css/style.css?v=e3e9bd4c">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
@@ -56,21 +56,23 @@
       <button id="search-clear" type="button" class="icon-btn" aria-label="ניקוי החיפוש" hidden>✕</button>
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
     </form>
-    <div class="filters" role="group" aria-label="סינון לפי מאפיינים">
-      <button type="button" class="chip" data-filter="changing_table" aria-pressed="false">שידת החתלה</button>
-      <button type="button" class="chip" data-filter="private_space" aria-pressed="false">חדר פרטי</button>
-      <button type="button" class="chip" data-filter="accessible" aria-pressed="false">נגיש</button>
-      <button type="button" class="chip" data-filter="is_clean" aria-pressed="false">נקי</button>
-      <button type="button" class="chip" data-filter="top_rated" aria-pressed="false">דירוג 4 ומעלה</button>
-    </div>
-    <p id="result-count" class="visually-hidden" aria-live="polite"></p>
-  </section>
-
-  <main class="layout" data-view="map">
-    <section id="list-panel" class="list-panel" aria-label="רשימת מקומות" tabindex="-1">
+    <div class="tools">
+      <details id="filter-menu" class="filter-menu">
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.5V19l-3.6-2v-4.5z"/></svg>
+          סינון <span id="filter-count" class="filter-count" hidden></span>
+        </summary>
+        <div class="filters" role="group" aria-label="סינון לפי מאפיינים">
+          <button type="button" class="chip" data-filter="changing_table" aria-pressed="false">שידת החתלה</button>
+          <button type="button" class="chip" data-filter="private_space" aria-pressed="false">חדר פרטי</button>
+          <button type="button" class="chip" data-filter="accessible" aria-pressed="false">נגיש</button>
+          <button type="button" class="chip" data-filter="is_clean" aria-pressed="false">נקי</button>
+          <button type="button" class="chip" data-filter="top_rated" aria-pressed="false">דירוג 4 ומעלה</button>
+        </div>
+      </details>
       <div class="sort-row">
         <label for="sort-by">מיון לפי</label>
-        <select id="sort-by" autocomplete="off">
+        <select id="sort-by" aria-label="מיון לפי" autocomplete="off">
           <option value="updated" selected>עדכון אחרון</option>
           <option value="city">עיר</option>
           <option value="rating">דירוג</option>
@@ -78,6 +80,12 @@
           <option value="views">צפיות</option>
         </select>
       </div>
+    </div>
+    <p id="result-count" class="visually-hidden" aria-live="polite"></p>
+  </section>
+
+  <main class="layout" data-view="map">
+    <section id="list-panel" class="list-panel" aria-label="רשימת מקומות" tabindex="-1">
       <ul id="place-list" class="place-list"></ul>
       <p id="list-empty" class="list-empty" hidden>לא נמצאו מקומות. נסו לשנות את החיפוש או לבטל סינון.</p>
     </section>
@@ -334,7 +342,7 @@
   <script src="js/db.js?v=7892faee"></script>
   <script src="js/photos.js?v=09d81a2b"></script>
   <script src="js/report.js?v=e0537acf"></script>
-  <script src="js/app.js?v=adf1e628"></script>
+  <script src="js/app.js?v=0f80c986"></script>
   <script src="js/addplace.js?v=e5613a4e"></script>
 </body>
 </html>

@@ -120,13 +120,12 @@
   const commentsOf = p => [p.notes, p.experience].filter(Boolean).length +
     ((state.commentCounts && state.commentCounts.get(p.id)) || 0);
 
-  // compare: best first (ties go by city and name). note: shown on each card, so the order makes sense.
+  // compare: best first (ties go by city and name).
   const SORTS = {
     city: { compare: () => 0 },
     distance: { compare: (a, b) => a._dist - b._dist },
     updated: {
-      compare: (a, b) => updatedTime(b) - updatedTime(a),
-      note: p => formatDate(updatedTime(p))
+      compare: (a, b) => updatedTime(b) - updatedTime(a)
     },
     rating: {
       compare: (a, b) => { const x = ratingOf(a), y = ratingOf(b); return (y.avg || 0) - (x.avg || 0) || y.count - x.count; }
@@ -238,17 +237,19 @@
   }
 
   function placeCard(p) {
-    const note = SORTS[state.sort].note;
-    const meta = [p.city, p._dist != null ? formatDistance(p._dist) : null, note ? note(p) : null].filter(Boolean).join(" · ");
+    const where = [p.city, p._dist != null ? formatDistance(p._dist) : null].filter(Boolean).join(" · ");
     const tags = AMENITIES.filter(a => a.filter && p[a.key] === true)
       .map(a => el("span", { class: "tag", text: a.label }));
     if (CLEAN[p.cleanliness]) tags.unshift(el("span", { class: "tag clean-badge " + cleanClass(p), text: CLEAN[p.cleanliness] }));
     const rate = ratingOf(p);
     const btn = el("button", { class: "place-card", attrs: { type: "button" } }, [
-      el("span", { class: "card-title", text: p.name }),
-      el("span", { class: "card-meta" }, [meta, state.sort === "views" ? cardViewCount(p) : null, cardCommentCount(p)]),
-      rate.hearts ? el("span", { class: "card-hearts",
-        attrs: { role: "img", "aria-label": "דירוג " + rate.avg + " מתוך 5, " + ratingsText(rate) } }, [rate.hearts, raters(rate)]) : null,
+      el("span", { class: "card-head" }, [
+        el("span", { class: "card-title", text: p.name }),
+        rate.hearts ? el("span", { class: "card-hearts",
+          attrs: { role: "img", "aria-label": "דירוג " + rate.avg + " מתוך 5, " + ratingsText(rate) } }, [rate.hearts, raters(rate)]) : null
+      ]),
+      where ? el("span", { class: "card-meta", text: where }) : null,
+      el("span", { class: "card-meta card-stats" }, [formatDate(updatedTime(p) || null), cardCommentCount(p), cardViewCount(p)]),
       tags.length ? el("span", { class: "card-tags" }, tags) : null
     ]);
     btn.addEventListener("click", () => openPlace(p, btn));
@@ -503,8 +504,22 @@
       const on = !state.filters.has(key);
       on ? state.filters.add(key) : state.filters.delete(key);
       chip.setAttribute("aria-pressed", String(on));
+      const n = state.filters.size;
+      $("filter-count").textContent = n;
+      $("filter-count").hidden = !n;
       render({ fit: false });
     });
+  });
+
+  // the filter menu closes on a tap outside it, or with Escape
+  const filterMenu = $("filter-menu");
+  document.addEventListener("pointerdown", e => {
+    if (filterMenu.open && !filterMenu.contains(e.target)) filterMenu.open = false;
+  }, true); // capture: the map stops some of these events
+  filterMenu.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !filterMenu.open) return;
+    filterMenu.open = false;
+    filterMenu.querySelector("summary").focus();
   });
 
   // ---------------------------------------------------------- sort menu

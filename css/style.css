@@ -107,7 +107,7 @@ button, input, textarea { letter-spacing: inherit; }
 .notice.is-error { background: #F9E0DA; color: #7A2A1E; }
 
 /* ---------- search & filters ---------- */
-.controls { padding: 12px 20px 6px; min-width: 0; background: linear-gradient(var(--header), var(--bg)); }
+.controls { position: relative; z-index: 1100; /* the open filter menu covers the map */ padding: 12px 20px 10px; min-width: 0; background: linear-gradient(var(--header), var(--bg)); }
 .search { position: relative; }
 .search input {
   width: 100%; min-height: var(--tap); padding: 10px 16px; padding-inline-end: 52px;
@@ -121,8 +121,17 @@ button, input, textarea { letter-spacing: inherit; }
 .search input::-webkit-search-cancel-button { display: none; }
 .search .icon-btn { position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%); }
 
-.filters { display: flex; gap: 8px; margin-inline: -20px; padding: 12px 20px 8px;
-  overflow-x: auto; scrollbar-width: none; }
+/* filter button and sort menu, side by side */
+.tools { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.filter-menu summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; font-size: .95rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--pill); cursor: pointer; list-style: none; }
+.filter-menu summary::-webkit-details-marker { display: none; }
+.filter-menu summary svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.filter-menu summary:hover, .filter-menu[open] summary { border-color: var(--primary); }
+.filter-count { min-width: 22px; padding: 0 6px; border-radius: var(--pill); background: var(--primary); color: #fff; font-size: .82rem; line-height: 22px; text-align: center; }
+.filter-menu .filters { position: absolute; top: calc(100% + 6px); inset-inline: 0; padding: 14px;
+  background: var(--sheet); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0 8px; }
 .chip { flex: none; min-height: 44px; padding: 6px 14px;
   font: inherit; font-size: .93rem; color: var(--text);
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--pill); box-shadow: var(--shadow-card); cursor: pointer; }
@@ -148,18 +157,22 @@ button, input, textarea { letter-spacing: inherit; }
 .map-panel, .list-panel { flex: 1; min-height: 0; }
 .map-panel { position: relative; }
 #map { position: absolute; inset: 0; background: #ECE9E4; }
-.list-panel { overflow-y: auto; padding: 0 20px 16px; }
+.list-panel { overflow-y: auto; padding: 4px 20px 16px; }
 .list-panel:focus { outline: none; }
 
 /* mobile: one view at a time */
 .layout[data-view="map"] .list-panel { display: none; }
 .layout[data-view="list"] .map-panel { display: none; }
+@media (max-width: 899px) {
+  body:has(.layout[data-view="map"]) .sort-row { display: none; } /* sorting is for the list */
+}
 
 /* ---------- list ---------- */
-.sort-row { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; }
+.sort-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .sort-row label { flex: none; font-size: .93rem; color: var(--muted); }
 .sort-row select { min-height: 44px; min-width: 0; padding: 6px 12px; font: inherit; font-size: .95rem; color: var(--text);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--pill); cursor: pointer; }
+@media (max-width: 350px) { .sort-row label { display: none; } .sort-row select { padding-inline: 10px; } }
 .place-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .place-card { display: block; width: 100%; text-align: start; font: inherit; color: inherit;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; padding-inline-end: 44px; cursor: pointer; position: relative;
@@ -167,8 +180,10 @@ button, input, textarea { letter-spacing: inherit; }
 .place-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
 .place-card::after { content: ""; position: absolute; inset-inline-end: 14px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%);
   background: var(--title); -webkit-mask: var(--i-chevron) center / contain no-repeat; mask: var(--i-chevron) center / contain no-repeat; }
-.card-title { display: block; color: var(--title); font-family: var(--title-font); font-weight: 400; font-size: 1.45rem; line-height: 1.2; }
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.card-title { color: var(--title); font-family: var(--title-font); font-weight: 400; font-size: 1.45rem; line-height: 1.2; }
 .card-meta { display: block; color: var(--muted); font-size: .93rem; margin-top: 3px; }
+.card-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
 .card-tags .tag { padding: 2px 10px; border-radius: var(--pill); background: var(--blush); color: var(--blush-text); font-size: .84rem; }
@@ -297,10 +312,9 @@ button, input, textarea { letter-spacing: inherit; }
   #alert { grid-area: 3 / 1 / 4 / -1; }
   #notice, #alert { margin-bottom: 12px; }
   .controls { grid-area: 4 / 1; padding: 20px 28px 10px; }
-  .filters { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
   .layout { display: contents; }
   .layout .leaflet-bottom { bottom: 0; }
-  .layout[data-view] .list-panel { display: block; grid-area: 5 / 1; padding: 0 28px 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .layout[data-view] .list-panel { display: block; grid-area: 5 / 1; padding: 4px 28px 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .layout[data-view] .map-panel { display: block; grid-area: 4 / 2 / 6 / 3; border-inline-start: 1px solid var(--border); }
   .site-credit { grid-area: 6 / 1 / 7 / -1; }
   /* only "near me" remains, floating over the map's bottom-left corner */
@@ -333,7 +347,7 @@ button, input, textarea { letter-spacing: inherit; }
 .place-dates { margin: 0 0 8px; font-size: .9rem; color: var(--muted); }
 .place-views { margin: 0; font-size: .95rem; color: var(--muted); }
 .place-views { display: inline-flex; align-items: center; gap: 5px; }
-.card-count { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 10px; vertical-align: bottom; }
+.card-count { display: inline-flex; align-items: center; gap: 4px; }
 .card-count svg { width: 16px; height: 16px; }
 .place-views svg, .card-count svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .place-address { margin: 0; }
@@ -341,7 +355,7 @@ button, input, textarea { letter-spacing: inherit; }
 .place-address, .place-floor, .place-dates { display: flex; align-items: flex-start; gap: 10px; }
 .place-line { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 .comment p:not(.comment-meta) { color: var(--comment); }
-.card-hearts { display: block; font-size: .85rem; margin-top: 4px; }
+.card-hearts { flex: none; font-size: .85rem; }
 
 /* ---------- photos in place details ---------- */
 .photos { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 14px; padding-bottom: 4px; }
