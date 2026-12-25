@@ -13,7 +13,7 @@
     visible: [],         // after search + filters
     query: "",
     filters: new Set(),
-    sort: "city",        // a key of SORTS
+    sort: "updated",     // a key of SORTS
     commentCounts: null, // Map place.id -> approved comments; loaded when first sorting by comments
     userPos: null,       // {lat,lng} – kept in memory only, never stored or sent
     isSample: false,
@@ -136,10 +136,6 @@
     views: {
       compare: (a, b) => (Number(b.view_count) || 0) - (Number(a.view_count) || 0),
       note: p => { const n = Number(p.view_count) || 0; return n ? countText(n, "צפייה אחת", "צפיות") : null; }
-    },
-    newest: {
-      compare: (a, b) => time(b.created_at) - time(a.created_at),
-      note: p => { const d = formatDate(p.created_at); return d && "העלאה " + d; }
     }
   };
 
