@@ -139,8 +139,13 @@
     }
   };
 
+  // "distance" is not offered in the menu: the "near me" button turns it on, and only
+  // then is it listed, so the menu always shows the order the list is really in.
+  const distanceOption = el("option", { text: "קרוב אליי", attrs: { value: "distance" } });
   function setSort(key) {
     state.sort = key;
+    if (key === "distance") $("sort-by").prepend(distanceOption);
+    else distanceOption.remove();
     $("sort-by").value = key;
   }
 
@@ -438,11 +443,6 @@
   // ---------------------------------------------------------- sort menu
   $("sort-by").addEventListener("change", e => {
     const key = e.target.value;
-    if (key === "distance" && !state.userPos) {
-      setSort(state.sort); // stays as it was unless the location is found
-      nearBtn.click();
-      return;
-    }
     setSort(key);
     render({ fit: false });
     if (key === "comments") loadCommentCounts();
