@@ -106,8 +106,7 @@
   // ------------------------------------------------------- filter & render
   const FILTERS = {
     is_clean: p => p.cleanliness === 3,
-    top_rated: p => ratingOf(p).avg >= 4,
-    saved: p => saved.has(p.id)
+    top_rated: p => ratingOf(p).avg >= 4
   };
 
   // ---------------------------------------------------------------- sort
@@ -133,15 +132,6 @@
     sortButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sort === key)));
   }
 
-  // ------------------------------------------------- saved places (kept only in this browser)
-  const SAVED_KEY = "menikot-saved";
-  let saved = new Set();
-  try { saved = new Set(JSON.parse(localStorage.getItem(SAVED_KEY)) || []); } catch (e) { /* private mode */ }
-  function toggleSaved(p) {
-    saved.has(p.id) ? saved.delete(p.id) : saved.add(p.id);
-    try { localStorage.setItem(SAVED_KEY, JSON.stringify([...saved])); } catch (e) { /* until the page is closed */ }
-  }
-
   /** Fill in the number next to an icon (the words are for screen readers). Hidden when zero. */
   function drawCount(box, n, one, many) {
     box.hidden = !n;
@@ -151,10 +141,24 @@
   const drawCommentCount = (box, p) => // nothing while the total isn't known yet
     drawCount(box, state.live && !state.commentCounts ? 0 : commentsOf(p), "תגובה אחת", "תגובות");
 
+  /** The comment icon (copied from the place page) and the number, for a card. */
+  function cardComments(p) {
+    const icon = $("comment-icon").cloneNode(true);
+    icon.removeAttribute("id");
+    const box = el("span", { class: "card-comments" }, [
+      icon,
+      el("span", { class: "count-n", attrs: { "aria-hidden": "true" } }),
+      el("span", { class: "count-text visually-hidden" })
+    ]);
+    drawCommentCount(box, p);
+    return box;
+  }
+
   async function loadCommentCounts() {
     if (!state.live || state.commentCounts) return;
     try {
       state.commentCounts = await window.MDB.loadCommentCounts();
+      document.querySelectorAll("#place-list .card-comments").forEach((box, i) => drawCommentCount(box, state.visible[i]));
       const open = $("place-dialog").open && state.places.find(p => p.id === commentsFor);
       if (open) drawCommentCount($("place-comment-count"), open);
     } catch (e) { console.warn(e); }
@@ -212,6 +216,77 @@
       : days < 365 ? relative.format(-Math.floor(days / 30), "month") : relative.format(-Math.floor(days / 365), "year");
   }
 
+  // ------------------------------------------------- quick rating: the heart on a card
+  // Tap the heart, then one of five hearts: the rating is sent right away.
+  // One quick rating per place per day on this device (kept only in this browser).
+  const RATED_KEY = id => "menikot-rated-" + id;
+  const canReport = p => state.live && UUID.test(String(p.id));
+  function ratedToday(p) {
+    try { return localStorage.getItem(RATED_KEY(p.id)) === todayIso(); } catch (e) { return false; } // private mode
+  }
+  let closeRating = null; // closes the open row of hearts, if there is one
+
+  function quickRating(p) {
+    const heart = el("button", { class: "card-rate" + (ratedToday(p) ? " is-rated" : ""),
+      attrs: { type: "button", "aria-label": "דירוג מהיר: " + p.name, "aria-expanded": "false" } });
+    const row = el("span", { class: "rate-row", attrs: { role: "group", "aria-label": "דירוג", hidden: true } });
+    const message = el("span", { class: "rate-row rate-message", attrs: { role: "status", hidden: true } });
+    let timer = null;
+    const say = text => {
+      message.textContent = text;
+      message.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => { message.hidden = true; }, 2500);
+    };
+    const close = () => {
+      row.hidden = true;
+      heart.setAttribute("aria-expanded", "false");
+      if (closeRating === close) closeRating = null;
+    };
+    const send = async n => {
+      row.querySelectorAll("button").forEach((b, i) => { b.disabled = true; b.classList.toggle("is-on", i < n); });
+      try {
+        if (!(await window.MDB.reportPlace(p.id, { rating: n }))) throw new Error("place not found");
+      } catch (e) {
+        console.warn(e);
+        row.querySelectorAll("button").forEach(b => { b.disabled = false; b.classList.remove("is-on"); });
+        close();
+        say("הדירוג לא נשמר. נסי שוב.");
+        return;
+      }
+      try { localStorage.setItem(RATED_KEY(p.id), todayIso()); } catch (e) { /* ignore */ }
+      close();
+      heart.classList.add("is-rated");
+      say("תודה! הדירוג נשמר.");
+      const shown = new Promise(r => setTimeout(r, 1500)); // time to read it before the list is drawn again
+      try {
+        const fresh = await window.MDB.loadPlace(p.id);
+        if (fresh) Object.assign(p, clean(fresh));
+      } catch (e) { console.warn(e); } // saved anyway; the next page load shows it
+      await shown;
+      render({ fit: false });
+    };
+    row.append(...[1, 2, 3, 4, 5].map(n => {
+      const b = el("button", { attrs: { type: "button", "aria-label": n === 1 ? "לב אחד" : n + " לבבות" } });
+      b.addEventListener("click", () => send(n));
+      return b;
+    }));
+    heart.addEventListener("click", () => {
+      if (!row.hidden) { close(); return; }
+      if (ratedToday(p)) { say("כבר דירגת היום. תודה!"); return; }
+      if (closeRating) closeRating();
+      message.hidden = true;
+      row.hidden = false;
+      heart.setAttribute("aria-expanded", "true");
+      closeRating = close;
+    });
+    return [heart, row, message];
+  }
+  document.addEventListener("pointerdown", e => {
+    if (closeRating && !e.target.closest(".card-rate, .rate-row")) closeRating();
+  }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && closeRating) closeRating(); });
+
   // One card: name, where, up to a few labels, then when it was updated and its rating.
   function placeCard(p) {
     const where = [p.city, p._dist != null ? formatDistance(p._dist) : null, p.floor_directions].filter(Boolean).join(" · ");
@@ -223,20 +298,13 @@
     // the name is the button; it is stretched over the whole card in the CSS
     const open = el("button", { class: "card-title", attrs: { type: "button" }, text: p.name });
     open.addEventListener("click", () => openPlace(p, open));
-    const save = el("button", { class: "card-save",
-      attrs: { type: "button", "aria-label": "שמירת " + p.name } });
-    save.setAttribute("aria-pressed", String(saved.has(p.id)));
-    save.addEventListener("click", () => {
-      toggleSaved(p);
-      save.setAttribute("aria-pressed", String(saved.has(p.id)));
-      if (state.filters.has("saved")) render({ fit: false });
-    });
     return el("li", { class: "place-card" }, [
-      open, save,
+      open, ...(canReport(p) ? quickRating(p) : []),
       where ? el("span", { class: "card-meta", text: where }) : null,
       tags.length ? el("span", { class: "card-tags" }, tags) : null,
       el("span", { class: "card-foot" }, [
         el("span", { text: ago ? "עודכן " + ago : "" }),
+        cardComments(p),
         rate.avg ? el("span", {}, [
           el("span", { text: rate.avg.toFixed(1) + " ★", attrs: { role: "img", "aria-label": "דירוג " + rate.avg.toFixed(1) + " מתוך 5" } }),
           " · " + ratingsText(rate)
