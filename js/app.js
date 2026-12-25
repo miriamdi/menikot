@@ -141,12 +141,9 @@
   const drawCommentCount = (box, p) => // nothing while the total isn't known yet
     drawCount(box, state.live && !state.commentCounts ? 0 : commentsOf(p), "תגובה אחת", "תגובות");
 
-  /** The comment icon (copied from the place page) and the number, for a card. */
+  /** The number of comments, for a card (the icon comes from the CSS). */
   function cardComments(p) {
-    const icon = $("comment-icon").cloneNode(true);
-    icon.removeAttribute("id");
     const box = el("span", { class: "card-comments" }, [
-      icon,
       el("span", { class: "count-n", attrs: { "aria-hidden": "true" } }),
       el("span", { class: "count-text visually-hidden" })
     ]);
@@ -159,8 +156,6 @@
     try {
       state.commentCounts = await window.MDB.loadCommentCounts();
       document.querySelectorAll("#place-list .card-comments").forEach((box, i) => drawCommentCount(box, state.visible[i]));
-      const open = $("place-dialog").open && state.places.find(p => p.id === commentsFor);
-      if (open) drawCommentCount($("place-comment-count"), open);
     } catch (e) { console.warn(e); }
   }
 
@@ -361,7 +356,6 @@
     cEl.className = "clean-badge " + cleanClass(p);
     cEl.textContent = "ניקיון: " + (CLEAN[p.cleanliness] || UNKNOWN);
     showViews(p);
-    drawCommentCount($("place-comment-count"), p);
     renderComments(p);
     renderPhotos(p);
     setupBeenHere(p);
