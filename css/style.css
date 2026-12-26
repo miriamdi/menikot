@@ -59,7 +59,7 @@
   --i-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E");
   --i-heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 20.3 4.3 12.6a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8z'/%3E%3C/svg%3E");
   --i-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
-  --i-growth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17.5l6-6 4 4 8-8.5M15.5 7H21v5.5'/%3E%3C/svg%3E");
+  --i-growth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20.5V11M12 14C12 10 9 7.5 4 7.5 4 11.5 7 14 12 14zM12 11c0-4 3-7 8-7 0 4.5-3 7-8 7zM8 20.5h8'/%3E%3C/svg%3E");
   --i-heart-full: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 20.3 4.3 12.6a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8z'/%3E%3C/svg%3E");
   font-size: 17px;
 }
@@ -513,9 +513,6 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .rank li:last-child { border-bottom: 0; }
 .rank-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .rank-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-ol.rank { counter-reset: rank; }
-ol.rank li { counter-increment: rank; }
-ol.rank .rank-line::before { content: counter(rank); flex: none; min-width: 1.5em; margin-inline-end: -6px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rank-note { color: var(--muted); font-size: .88rem; }
 .rank-value { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
 .rank-bar { height: 6px; min-width: 2px; margin-top: 5px; border-radius: 0 4px 4px 0; background: var(--primary); }
@@ -532,19 +529,16 @@ ol.rank .rank-line::before { content: counter(rank); flex: none; min-width: 1.5e
 .chart-axis.is-few span { flex: 1; text-align: center; }
 
 /* the public statistics page: cards, with olive or rose bars */
-.stat-card { --tint: var(--blush); --tint-text: var(--blush-text); margin-top: 16px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
-.stat-card.tone-green { --tint: var(--beige); --tint-text: var(--beige-text); }
+.stat-card { margin-top: 16px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
 .tone-green .rank-bar { background: var(--green); }
 .about .stat-card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
 .ico { flex: none; width: 24px; height: 24px; background: var(--primary); -webkit-mask: var(--icon-img) center / contain no-repeat; mask: var(--icon-img) center / contain no-repeat; }
 .ico-pin { --icon-img: var(--i-pin); }
 .ico-eye { --icon-img: var(--i-eye); }
 .ico-heart { --icon-img: var(--i-heart); }
-.ico-heart-full { --icon-img: var(--i-heart-full); }
 .ico-comment { --icon-img: var(--i-comment); }
 .ico-clock { --icon-img: var(--i-clock); }
 .ico-growth { --icon-img: var(--i-growth); }
-.stat-card ol.rank .rank-line::before { min-width: 24px; margin-inline-end: 0; border-radius: var(--pill); background: var(--tint); color: var(--tint-text); font-size: .82rem; line-height: 24px; text-align: center; }
 .about .stat-tile { align-items: center; border: 0; background: var(--blush); text-align: center; }
 .about .stat-tile:nth-child(even) { background: var(--beige); }
 .about .stat-tile strong { font-family: var(--title-font); font-weight: 400; font-size: 2.1rem; line-height: 1.1; }
