@@ -222,12 +222,10 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .list-empty { text-align: center; color: var(--muted); padding: 24px 8px; }
 
 /* ---------- "you can nurse anywhere" card ---------- */
-.rights-card { position: relative; flex: none; margin: 0 20px 12px; padding: 10px 16px; font-size: .88rem; line-height: 1.4;
+.rights-card { position: relative; flex: none; margin: 0 20px 12px; padding: 8px 14px 4px; padding-inline-end: 40px; font-size: .82rem; line-height: 1.35;
   background: var(--primary-soft); border: 1px solid var(--border); border-radius: var(--radius); }
-.rights-card p { margin: 0; }
-.rights-label { margin: 0; font-size: .8rem; font-weight: 500; color: var(--blush-text); }
-.rights-card .rights-main { font-family: var(--title-font); font-size: 1.35rem; line-height: 1.2; color: var(--title); }
-.rights-card a { display: inline-block; padding: 6px 0 2px; font-weight: 500; color: var(--green-hover); }
+.rights-card p { margin: 0; color: var(--title); text-wrap: balance; }
+.rights-card a { display: inline-block; padding: 4px 0 6px; font-weight: 500; color: var(--green-hover); }
 .rights-card .icon-btn { position: absolute; top: 0; inset-inline-end: 0; }
 
 /* ---------- bottom bar (thumb zone) ---------- */
