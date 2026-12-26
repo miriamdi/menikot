@@ -488,7 +488,8 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
   background: var(--header); border-bottom: 1px solid var(--border); }
 .page-header a { text-decoration: none; }
 .page-brand { display: flex; align-items: center; gap: 10px; font-family: var(--title-font); font-size: 1.9rem; line-height: 1; color: var(--title); }
-.page-nav { display: none; }
+.page-brand .tagline { display: block; font-family: "Heebo", system-ui, sans-serif; }
+.page-nav { display: none; flex: none; }
 @media (min-width: 900px) {
   .page-header { padding: 12px 28px; }
   .page-nav { display: flex; align-items: center; gap: 6px; }
