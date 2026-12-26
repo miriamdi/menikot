@@ -191,7 +191,7 @@
     if (photos.busy()) { showError("התמונות עוד בהכנה. נסו שוב בעוד רגע."); return; }
     if (!window.MDB.hasSupabase()) { showError("שליחת חדרי הנקה לא זמינה כרגע."); return; }
     const name = text("f-name", 120);
-    if (!name || name.length < 2) { showError("נא לכתוב את שם חדר ההנקה."); $("f-name").focus(); return; }
+    if (!name || name.length < 2) { showError("נא לכתוב את שם המקום."); $("f-name").focus(); return; }
     if (!text("f-address", 200)) { showError("נא לכתוב כתובת."); $("f-address").focus(); return; }
     if (!pos && !(await findAddress())) return;   // try to locate the address automatically
 
