@@ -46,7 +46,7 @@
         points.push({ label: (d.getMonth() + 1) + "." + d.getFullYear(), value: total(new Date(d.getFullYear(), d.getMonth() + 1, 1)) });
       }
     }
-    return lineChart("צמיחה", points, "מספר המקומות במפה");
+    return lineChart("צמיחה", points, "מספר חדרי ההנקה במפה");
   }
 
   /** Make a section a card: an icon by the title, and rose or olive ("green") for its bars. */
@@ -91,7 +91,7 @@
 
     $("stats").replaceChildren(...[
       el("div", { class: "stat-tiles" }, [
-        statTile("מקומות", places.length),
+        statTile("חדרי הנקה", places.length),
         statTile("צפיות", sum(places, views)),
         statTile("דירוגים", sum(places, p => ratingOf(p).count)),
         counts && statTile("תגובות", sum(places, comments))

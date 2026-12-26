@@ -89,7 +89,7 @@
     showMap();
     if (!pin) {
       pin = L.marker([lat, lng], {
-        draggable: true, title: "מיקום המקום", alt: "מיקום המקום",
+        draggable: true, title: "מיקום חדר ההנקה", alt: "מיקום חדר ההנקה",
         icon: L.divIcon({ className: "pin-icon", html: PIN_SVG, iconSize: [42, 51], iconAnchor: [21, 50] })
       }).addTo(miniMap);
       pin.on("dragend", () => { const ll = pin.getLatLng(); manualPin = true; pos = { lat: ll.lat, lng: ll.lng }; });
@@ -189,9 +189,9 @@
     if ($("f-website").value) { form.hidden = true; $("add-done").hidden = false; return; }
 
     if (photos.busy()) { showError("התמונות עוד בהכנה. נסו שוב בעוד רגע."); return; }
-    if (!window.MDB.hasSupabase()) { showError("שליחת מקומות לא זמינה כרגע."); return; }
+    if (!window.MDB.hasSupabase()) { showError("שליחת חדרי הנקה לא זמינה כרגע."); return; }
     const name = text("f-name", 120);
-    if (!name || name.length < 2) { showError("נא לכתוב את שם המקום."); $("f-name").focus(); return; }
+    if (!name || name.length < 2) { showError("נא לכתוב את שם חדר ההנקה."); $("f-name").focus(); return; }
     if (!text("f-address", 200)) { showError("נא לכתוב כתובת."); $("f-address").focus(); return; }
     if (!pos && !(await findAddress())) return;   // try to locate the address automatically
 

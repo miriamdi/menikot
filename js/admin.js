@@ -170,7 +170,7 @@
     function setPos(lat, lng, move) {
       pos = { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 };
       if (!pin) {
-        pin = L.marker([lat, lng], { draggable: true, alt: "מיקום המקום",
+        pin = L.marker([lat, lng], { draggable: true, alt: "מיקום חדר ההנקה",
           icon: L.icon({ iconUrl: "vendor/leaflet/images/marker-icon.png", iconSize: [25, 41], iconAnchor: [12, 41] }) }).addTo(map);
         pin.on("dragend", () => { const l = pin.getLatLng(); setPos(l.lat, l.lng); });
       } else pin.setLatLng([lat, lng]);
@@ -206,7 +206,7 @@
       CHOICES.forEach(c => { row[c[0]] = typed(f[c[0]].node.value); });
       if (row.seating_type) row.seating = row.seating_type !== "none";
       if (pos) { row.lat = pos.lat; row.lng = pos.lng; }
-      if (!row.name || row.name.length < 2) { say("חסר שם למקום.", true); return; }
+      if (!row.name || row.name.length < 2) { say("חסר שם לחדר ההנקה.", true); return; }
       if (status === "approved" && !(pos && isValidCoord(pos.lat, pos.lng))) {
         say("אי אפשר לפרסם בלי מיקום בישראל על המפה.", true);
         return;
@@ -216,7 +216,7 @@
       });
       if (!rows.length) throw new Error("לא נשמר, אין הרשאה");
       await deleteFiles(removed);
-      say(status === "approved" ? "״" + row.name + "״ מופיע עכשיו באתר." : "נשמר. המקום עדיין לא מופיע באתר.");
+      say(status === "approved" ? "״" + row.name + "״ מופיע עכשיו באתר." : "נשמר. חדר ההנקה עדיין לא מופיע באתר.");
       await load();
     }
 

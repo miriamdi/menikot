@@ -19,7 +19,7 @@
   <meta property="og:locale" content="he_IL">
   <meta property="og:site_name" content="מניקות">
   <meta property="og:title" content="מניקות – מפת חדרי ההנקה של ישראל">
-  <meta property="og:description" content="מצאו חדר או פינת הנקה קרובים בכל הארץ, והוסיפו מקומות שאתן מכירות.">
+  <meta property="og:description" content="מצאו חדר או פינת הנקה קרובים בכל הארץ, והוסיפו חדרי הנקה שאתן מכירות.">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="הלוגו של מניקות: סיכת מפה עם טיפת חלב">
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="css/style.css?v=112c1042">
 </head>
 <body>
-  <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
+  <a class="skip-link" href="#list-panel">דילוג לרשימת חדרי ההנקה</a>
 
   <header class="site-header">
     <img class="logo" src="assets/logo.svg" alt="" width="60" height="60">
@@ -49,7 +49,7 @@
     <nav class="top-nav" aria-label="ראשי">
       <a class="about-link" href="rights.html">הזכות להניק</a>
       <a class="about-link" href="about.html">אודות</a>
-      <button type="button" id="open-add" class="add-btn"><span aria-hidden="true">＋</span> הוספת מקום</button>
+      <button type="button" id="open-add" class="add-btn"><span aria-hidden="true">＋</span> הוספת חדר הנקה</button>
     </nav>
   </header>
 
@@ -58,16 +58,15 @@
 
   <section class="controls" aria-label="חיפוש וסינון">
     <form id="search-form" class="search" role="search">
-      <label for="search-input" class="visually-hidden">חיפוש לפי עיר או שם מקום</label>
+      <label for="search-input" class="visually-hidden">חיפוש לפי עיר או שם חדר הנקה</label>
       <input id="search-input" type="search" inputmode="search" autocomplete="off"
-             placeholder="חיפוש עיר או מקום…" maxlength="80" enterkeyhint="search">
+             placeholder="חיפוש עיר או חדר הנקה…" maxlength="80" enterkeyhint="search">
       <button id="search-clear" type="button" class="icon-btn" aria-label="ניקוי החיפוש" hidden>✕</button>
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
     </form>
     <div class="tools">
       <div class="filters" role="group" aria-label="סינון לפי מאפיינים">
         <button type="button" class="chip" data-filter="changing_table" aria-pressed="false">שידת החתלה</button>
-        <button type="button" class="chip" data-filter="private_space" aria-pressed="false">חדר פרטי</button>
         <button type="button" class="chip" data-filter="accessible" aria-pressed="false">נגיש</button>
       </div>
       <details id="filter-menu" class="filter-menu">
@@ -93,18 +92,18 @@
   </aside>
 
   <main class="layout" data-view="map">
-    <section id="list-panel" class="list-panel" aria-label="רשימת מקומות" tabindex="-1">
+    <section id="list-panel" class="list-panel" aria-label="רשימת חדרי הנקה" tabindex="-1">
       <div class="sort-row" role="group" aria-label="מיון">
         <button type="button" class="sort-btn" data-sort="distance" aria-pressed="false">מרחק</button>
         <button type="button" class="sort-btn" data-sort="updated" aria-pressed="true">עודכן לאחרונה</button>
       </div>
-      <p class="loading" role="status">טוענת מקומות…</p>
+      <p class="loading" role="status">טוענת חדרי הנקה…</p>
       <ul id="place-list" class="place-list"></ul>
-      <p id="list-empty" class="list-empty" hidden>לא נמצאו מקומות. נסו לשנות את החיפוש או לבטל סינון.</p>
+      <p id="list-empty" class="list-empty" hidden>לא נמצאו חדרי הנקה. נסו לשנות את החיפוש או לבטל סינון.</p>
     </section>
     <section class="map-panel" aria-label="מפה">
       <div id="map" dir="ltr"></div>
-      <p class="loading loading-map" role="status">טוענת מקומות…</p>
+      <p class="loading loading-map" role="status">טוענת חדרי הנקה…</p>
     </section>
   </main>
 
@@ -140,7 +139,7 @@
       </div>
       <div id="been-here" class="been-here" hidden>
         <button type="button" id="btn-been-here" class="btn btn-been">
-          המקום עדיין קיים
+          חדר ההנקה עדיין קיים
         </button>
         <p id="been-here-msg" class="been-here-msg" role="status"></p>
       </div>
@@ -165,11 +164,11 @@
     <div class="sheet-inner">
       <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
       <h2 id="add-title" class="place-title">הוספת חדר הנקה</h2>
-      <p class="form-intro">תודה שאתן עוזרות לאמהות אחרות! מקומות חדשים מופיעים במפה אחרי בדיקה קצרה.</p>
+      <p class="form-intro">תודה שאתן עוזרות לאמהות אחרות! חדרי הנקה חדשים מופיעים במפה אחרי בדיקה קצרה.</p>
 
       <form id="add-form" class="add-form" novalidate>
         <div class="f-row">
-          <label for="f-name">שם המקום <span class="req">*</span></label>
+          <label for="f-name">שם חדר ההנקה <span class="req">*</span></label>
           <input id="f-name" name="name" type="text" maxlength="120" required autocomplete="off"
                  placeholder="למשל: קניון חולון">
         </div>
@@ -270,7 +269,7 @@
 
       <div id="add-done" class="add-done" hidden>
         <p class="done-big" aria-hidden="true">♥</p>
-        <p><strong>תודה רבה!</strong> המקום נשלח ויופיע במפה אחרי בדיקה.</p>
+        <p><strong>תודה רבה!</strong> חדר ההנקה נשלח ויופיע במפה אחרי בדיקה.</p>
         <button type="button" class="btn btn-secondary" data-close>סגירה</button>
       </div>
     </div>
@@ -326,10 +325,10 @@
   <script data-early src="js/db.js?v=b818b5e5"></script>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
-  <script src="js/util.js?v=4457e299"></script>
+  <script src="js/util.js?v=161326af"></script>
   <script src="js/photos.js?v=09d81a2b"></script>
   <script src="js/report.js?v=d0e51a2e"></script>
-  <script src="js/app.js?v=92f9590b"></script>
-  <script src="js/addplace.js?v=15910ff6"></script>
+  <script src="js/app.js?v=e384a7cd"></script>
+  <script src="js/addplace.js?v=58dcf0f0"></script>
 </body>
 </html>

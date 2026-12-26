@@ -119,7 +119,7 @@
   const oldListNotice = when => {
     const d = formatDate(when);
     return "המאגר אינו זמין כרגע, ולכן מוצגת רשימה שמורה" + (d ? " (מעודכנת ל-" + d + ")" : "") +
-      ". ייתכן שחסרים בה מקומות חדשים. נסו שוב מאוחר יותר.";
+      ". ייתכן שחסרים בה חדרי הנקה חדשים. נסו שוב מאוחר יותר.";
   };
 
   /** Count this visit: only totals are saved (010_site_stats.sql). Not on the test site, and never the admin's own browser. */
@@ -166,12 +166,12 @@
       state.isSample = res.isSample;
       setPlaces(res.places);
       showNotice([
-        res.isSample ? "⚠️ שימו לב: כל המקומות כאן בדויים – נתוני דוגמה לבדיקת האתר בלבד." : "",
+        res.isSample ? "⚠️ שימו לב: כל חדרי ההנקה כאן בדויים – נתוני דוגמה לבדיקת האתר בלבד." : "",
         res.source === "fallback" ? oldListNotice(res.exportedAt) : ""
       ].filter(Boolean).join(" "));
     } else {
       document.querySelectorAll(".loading").forEach(n => { n.hidden = true; });
-      showNotice("מצטערות, לא הצלחנו לטעון את רשימת המקומות כרגע. בדקו את החיבור לאינטרנט ונסו לרענן את העמוד.", true);
+      showNotice("מצטערות, לא הצלחנו לטעון את רשימת חדרי ההנקה כרגע. בדקו את החיבור לאינטרנט ונסו לרענן את העמוד.", true);
       $("result-count").textContent = "";
     }
   }
@@ -260,8 +260,8 @@
     // count (announced to screen readers)
     const total = state.places.length;
     $("result-count").textContent = (list.length === total
-      ? total + " מקומות"
-      : "נמצאו " + list.length + " מתוך " + total + " מקומות") +
+      ? total + " חדרי הנקה"
+      : "נמצאו " + list.length + " מתוך " + total + " חדרי הנקה") +
       ", מיון לפי " + sortButtons.find(b => b.dataset.sort === state.sort).textContent;
 
     if (opts && opts.fit && list.length) {
@@ -528,7 +528,7 @@
       window.MReport.note(p, text);
       if (!$("been-here-msg").textContent) $("been-here-msg").textContent = text; // unless the form was already sent
     };
-    let message = "תודה! עדכנו שהמקום עדיין קיים.";
+    let message = "תודה! עדכנו שחדר ההנקה עדיין קיים.";
     if (visitedToday(p)) { say(message); return; } // already counted today
     if (visitsInProgress.has(p.id)) return;
     visitsInProgress.add(p.id);
@@ -542,7 +542,7 @@
       render({ fit: false }); // move it to its new spot in the list right away
     } catch (e) {
       console.warn(e);
-      message = "האישור שהמקום עדיין קיים לא נשמר. אפשר לנסות שוב בעוד רגע.";
+      message = "האישור שחדר ההנקה עדיין קיים לא נשמר. אפשר לנסות שוב בעוד רגע.";
     }
     visitsInProgress.delete(p.id);
     if (beenHerePlace === p) drawDates(p);
@@ -633,7 +633,7 @@
 
   // ---------------------------------------------------------- add a place from the map
   // A tap on an empty spot offers to add a place there. A tap that only closes something doesn't.
-  const addHere = el("button", { class: "btn btn-primary btn-small", attrs: { type: "button", dir: "rtl" }, text: "＋ הוספת מקום כאן" });
+  const addHere = el("button", { class: "btn btn-primary btn-small", attrs: { type: "button", dir: "rtl" }, text: "＋ הוספת חדר הנקה כאן" });
   const addBubble = L.popup({ closeButton: false, className: "add-bubble", minWidth: 0 }).setContent(addHere);
   map.on("popupclose", () => { closedAt = Date.now(); });
   map.on("click", e => {

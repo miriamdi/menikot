@@ -55,7 +55,7 @@
 
   const UNKNOWN = "לא ידוע";
 
-  // Yes/no/unknown features. `filter: true` = offered as a filter chip.
+  // Yes/no/unknown features. `filter: true` = shown as a tag in the list.
   const AMENITIES = [
     { key: "changing_table",  label: "שידת החתלה",     filter: true },
     { key: "private_space",   label: "חדר פרטי",       filter: true },

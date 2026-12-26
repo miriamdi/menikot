@@ -32,7 +32,7 @@
   }
 
   const TABLE = [["day", "יום"], ["visits", "ביקורים"], ["new_visitors", "חדשות"], ["phones", "מהטלפון"], ["opens", "כניסות"],
-    ["views", "צפיות"], ["ratings", "דירוגים"], ["comments", "תגובות"], ["places", "מקומות"], ["photos", "תמונות"]];
+    ["views", "צפיות"], ["ratings", "דירוגים"], ["comments", "תגובות"], ["places", "חדרי הנקה"], ["photos", "תמונות"]];
   function table(days) {
     return el("details", { class: "admin-item" }, [
       el("summary", { text: "כל המספרים לפי יום" }),
@@ -58,7 +58,7 @@
         statTile("מבקרות חדשות", sum(days, "new_visitors")),
         statTile("מהטלפון", percent(sum(days, "phones"), visits)),
         statTile("כניסות לאתר", sum(days, "opens")),
-        statTile("צפיות במקומות", sum(days, "views"))
+        statTile("צפיות בחדרי הנקה", sum(days, "views"))
       ]),
       columnChart(days.length > 31 ? "ביקורים לפי שבוע" : "ביקורים לפי יום", perDay(days, "visits"), "ביקורים"),
       el("section", {}, [el("h2", { text: "ממוצע ביקורים לפי יום בשבוע" }), rankList(byWeekday(days, s.counting_since), true)]),
@@ -68,7 +68,7 @@
       el("section", {}, [el("h2", { text: "מה נשלח בתקופה" }), el("div", { class: "stat-tiles" }, [
         statTile("דירוגים", sum(days, "ratings")),
         statTile("תגובות", sum(days, "comments")),
-        statTile("מקומות חדשים", sum(days, "places")),
+        statTile("חדרי הנקה חדשים", sum(days, "places")),
         statTile("תמונות", sum(days, "photos"))
       ])]),
       table(days)
