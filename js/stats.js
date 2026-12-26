@@ -96,14 +96,14 @@
         statTile("דירוגים", sum(places, p => ratingOf(p).count)),
         texts && statTile("תגובות", sum(places, comments))
       ]),
+      card(growth(places), "growth", "green"),
       card(section("הכי נצפים", bars(top(places, views), views)), "eye", "rose"),
       card(section("הדירוג הכי גבוה", byRating(rated.filter(x => x.r.avg >= 4), -1)), "heart-full", "rose"),
       card(section("הדירוג הכי נמוך", byRating(rated.filter(x => x.r.avg < 4), 1)), "heart", "rose"),
       texts && card(section("הכי הרבה תגובות", bars(top(places, comments), comments)), "comment", "rose"),
       card(section("עודכנו לאחרונה", top(places, updatedTime).map(p => ({ name: p.name, note: p.city,
         value: formatDate(updatedTime(p)) }))), "clock", "rose"),
-      places.length ? card(el("section", {}, [el("h2", { text: "לפי אזור" }), rankList(regionRows(places), true)]), "pin", "green") : null,
-      card(growth(places), "growth", "green")
+      places.length ? card(el("section", {}, [el("h2", { text: "לפי אזור" }), rankList(regionRows(places), true)]), "pin", "green") : null
     ].filter(Boolean));
     $("stats-msg").textContent = res.source === "live" ? ""
       : "המאגר לא זמין כרגע. אלה נתונים שמורים" + (res.exportedAt ? " מ-" + formatDate(res.exportedAt) : "") + ".";
