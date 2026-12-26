@@ -114,7 +114,8 @@
     return el(plain ? "ul" : "ol", { class: "rank" }, rows.map(r => el("li", {}, [
       el("div", { class: "rank-line" }, [
         el("span", { class: "rank-name" }, [r.name, r.note ? el("span", { class: "rank-note", text: " · " + r.note }) : null]),
-        el("span", { class: "rank-value", text: r.value, attrs: r.label ? { role: "img", "aria-label": r.label } : {} })
+        el("span", { class: "rank-value", attrs: r.label ? { role: "img", "aria-label": r.label } : {} },
+          [].concat(r.value).map(v => (typeof v === "number" ? String(v) : v)))
       ]),
       r.part ? el("div", { class: "rank-bar", attrs: { style: "width:" + r.part * 100 + "%" } }) : null
     ])));
@@ -123,7 +124,36 @@
   const statTile = (label, value) => el("div", { class: "stat-tile" }, [
     el("strong", { text: typeof value === "number" ? value.toLocaleString("he-IL") : value }), el("span", { text: label })]);
 
+  /**
+   * Columns, oldest on the left. points: [{label, value}]. Touching a column writes its number above the chart.
+   * `summary` is what is written there the rest of the time. Up to 7 columns: each has its number and label.
+   */
+  function columnChart(title, points, unit, summary) {
+    const few = points.length <= 7;
+    const max = Math.max(...points.map(p => p.value), 0);
+    const rest = summary || "סך הכול " + points.reduce((n, p) => n + p.value, 0);
+    const readout = el("span", { class: "chart-readout", text: rest });
+    const plot = el("div", { class: "chart-plot", attrs: { dir: "ltr", role: "img",
+      "aria-label": points.map(p => p.label + ": " + p.value).join(", ") } }, points.map(p => {
+      const col = el("div", { class: "chart-col" }, [
+        few ? el("span", { class: "chart-value", text: p.value }) : null,
+        el("div", { class: "chart-bar", attrs: { style: "--part:" + (max ? p.value / max : 0) } })]);
+      const show = () => { readout.textContent = p.label + ": " + p.value + " " + unit; };
+      col.addEventListener("pointerenter", show);
+      col.addEventListener("pointerdown", show);
+      return col;
+    }));
+    plot.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") readout.textContent = rest; });
+    const labels = few ? points : [points[0], points[Math.floor((points.length - 1) / 2)], points[points.length - 1]];
+    return el("section", { class: "chart" }, [
+      el("h2", { text: title }), readout,
+      few ? null : el("div", { class: "chart-max", attrs: { dir: "ltr", "aria-hidden": "true" }, text: max || "" }), plot,
+      el("div", { class: "chart-axis" + (few ? " is-few" : ""), attrs: { dir: "ltr", "aria-hidden": "true" } },
+        labels.map(p => el("span", { text: p.label })))
+    ]);
+  }
+
   window.M = { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, isValidCoord,
                SEATING, CLEAN, hearts, ratingOf, countText,
-               updatedOf, updatedTime, ownTexts, timeAgo, rankList, statTile };
+               updatedOf, updatedTime, ownTexts, timeAgo, rankList, statTile, columnChart };
 })();

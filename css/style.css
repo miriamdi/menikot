@@ -515,3 +515,26 @@ ol.rank .rank-line::before { content: counter(rank); flex: none; min-width: 1.5e
 .rank-value { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
 .rank-bar { height: 6px; min-width: 2px; margin-top: 5px; border-radius: 0 4px 4px 0; background: var(--primary); }
 [dir="rtl"] .rank-bar { border-radius: 4px 0 0 4px; }
+.chart-readout { font-size: .92rem; color: var(--muted); }
+.chart-max { margin-top: 8px; border-bottom: 1px dashed var(--border); font-size: .78rem; line-height: 1.3; color: var(--muted); }
+.chart-plot { display: flex; height: 130px; border-bottom: 1px solid var(--line); touch-action: pan-y; }
+.chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; padding: 0 1px; }
+.chart-value { flex: none; height: 22px; font-size: .85rem; font-weight: 500; line-height: 22px; }
+.chart-value + .chart-bar { --value-space: 22px; }
+.chart-bar { flex: none; height: calc(var(--part) * (100% - var(--value-space, 0px))); width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--primary); }
+.chart-col:hover .chart-bar { background: var(--primary-hover); }
+.chart-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: .78rem; color: var(--muted); }
+.chart-axis.is-few span { flex: 1; text-align: center; }
+
+/* the public statistics page: cards, with olive or rose bars */
+.stat-card { --tint: var(--blush); --tint-text: var(--blush-text); margin-top: 16px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
+.stat-card.tone-green { --tint: var(--beige); --tint-text: var(--beige-text); }
+.tone-green .rank-bar, .tone-green .chart-bar { background: var(--green); }
+.tone-green .chart-col:hover .chart-bar { background: var(--green-hover); }
+.about .stat-card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.stat-emoji { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--tint); font-size: 1.05rem; line-height: 1; }
+.stat-card ol.rank .rank-line::before { min-width: 24px; margin-inline-end: 0; border-radius: var(--pill); background: var(--tint); color: var(--tint-text); font-size: .82rem; line-height: 24px; text-align: center; }
+.about .stat-tile { border: 0; background: var(--blush); }
+.about .stat-tile:nth-child(even) { background: var(--beige); }
+.about .stat-tile strong { font-family: var(--title-font); font-weight: 400; font-size: 2.1rem; line-height: 1.1; }
+.about .stat-tile span { color: var(--text); }
