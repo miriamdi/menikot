@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=c6ea36f3">
+  <link rel="stylesheet" href="css/style.css?v=4614f2f4">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
@@ -84,6 +84,15 @@
     </div>
     <p id="result-count" class="visually-hidden" aria-live="polite"></p>
   </section>
+
+  <!-- shown by js/app.js until the visitor closes it -->
+  <aside id="rights-card" class="rights-card" aria-labelledby="rights-title" hidden>
+    <h2 id="rights-title" class="rights-label">חשוב שתדעי</h2>
+    <p class="rights-main">אפשר להניק בכל מקום <span aria-hidden="true">❤️</span></p>
+    <p>חדרי הנקה נועדו לנוחותך, אבל את לא חייבת חדר ייעודי כדי להניק.</p>
+    <a href="rights.html">קראי על הזכויות שלך <span aria-hidden="true">←</span></a>
+    <button type="button" id="rights-close" class="icon-btn" aria-label="סגירה">✕</button>
+  </aside>
 
   <main class="layout" data-view="map">
     <section id="list-panel" class="list-panel" aria-label="רשימת מקומות" tabindex="-1">
@@ -325,7 +334,7 @@
   <script src="js/util.js?v=6a141169"></script>
   <script src="js/photos.js?v=09d81a2b"></script>
   <script src="js/report.js?v=e0537acf"></script>
-  <script src="js/app.js?v=10ded673"></script>
+  <script src="js/app.js?v=01a0f68d"></script>
   <script src="js/addplace.js?v=b6be2f63"></script>
 </body>
 </html>

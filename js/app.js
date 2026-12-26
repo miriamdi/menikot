@@ -21,6 +21,18 @@
     live: false          // true when places came from the database (so "I've been here" can work)
   };
 
+  // ---------------------------------------------------------- rights card
+  // Before the map is created, so the map gets its final size. Once closed it stays closed.
+  const RIGHTS_KEY = "menikot-rights-closed";
+  let rightsClosed = false;
+  try { rightsClosed = localStorage.getItem(RIGHTS_KEY) === "1"; } catch (e) { /* private mode */ }
+  $("rights-card").hidden = rightsClosed;
+  $("rights-close").addEventListener("click", () => {
+    $("rights-card").hidden = true;
+    try { localStorage.setItem(RIGHTS_KEY, "1"); } catch (e) { /* private mode */ }
+    map.invalidateSize();
+  });
+
   // ------------------------------------------------------------------ map
   const map = L.map("map", { zoomControl: true, zoomSnap: 0.25, minZoom: 7, maxBounds: [[28.8, 33], [34, 37]] });
   map.fitBounds(HOME_BOUNDS);
