@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, isValidCoord,
-          SEATING, CLEAN, hearts, countText, ratingOf } = window.M;
+          SEATING, CLEAN, hearts, countText, ratingOf, updatedOf, updatedTime, ownTexts, timeAgo } = window.M;
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   // The first view: from Beer Sheva to the northern border, where the places are.
@@ -122,7 +122,23 @@
       ". ייתכן שחסרים בה מקומות חדשים. נסו שוב מאוחר יותר.";
   };
 
+  /** Count this visit: only totals are saved (010_site_stats.sql). Not on the test site, and never the admin's own browser. */
+  function countVisit() {
+    if (location.hostname !== new URL(window.MENIKOT_CONFIG.SITE_URL).hostname || !window.MDB.hasSupabase()) return;
+    if (/bot|crawl|spider/i.test(navigator.userAgent)) return;
+    const KEY = "menikot-last-visit";
+    let first, isNew;
+    try {
+      if (localStorage.getItem("menikot-admin-session")) return;
+      isNew = !Object.keys(localStorage).some(k => k.startsWith("menikot-"));
+      first = localStorage.getItem(KEY) !== todayIso();
+      localStorage.setItem(KEY, todayIso());
+    } catch (e) { return; } // can't remember it, so don't count it again and again
+    window.MDB.countVisit(first, isNew, matchMedia("(pointer: coarse)").matches).catch(e => console.warn(e));
+  }
+
   async function init() {
+    countVisit(); // before anything is saved in this browser, to know if she is new
     const cache = readCache();
     if (cache) {
       state.live = true; // these came from the database; corrected below if it can't be reached now
@@ -168,14 +184,6 @@
 
   // ---------------------------------------------------------------- sort
   const byCity = (a, b) => (a.city || "").localeCompare(b.city || "", "he") || a.name.localeCompare(b.name, "he");
-  const time = iso => Date.parse(iso) || 0;
-
-  /** Last rating, change or "I've been here" (YYYY-MM-DD), or undefined. */
-  const updatedOf = p => [p.info_updated_at, p.last_used].filter(Boolean).sort().pop();
-  /** The moment to sort by, in ms: updated_at is exact; without it, the latest date we have. */
-  const updatedTime = p => time(p.updated_at) || Math.max(time(p.created_at), time(updatedOf(p)));
-  /** Everything shown under "what visitors wrote", including the text from whoever added the place. */
-  const ownTexts = p => [p.notes, p.experience, p.floor_directions].filter(Boolean);
   const commentsOf = p => ownTexts(p).length +
     ((state.commentCounts && state.commentCounts.get(p.id)) || 0);
 
@@ -260,16 +268,6 @@
       if (list.length === 1) map.setView([list[0].lat, list[0].lng], 15);
       else map.fitBounds(L.latLngBounds(list.map(p => [p.lat, p.lng])), { padding: [40, 40], maxZoom: 15 });
     }
-  }
-
-  const DAY = 86400000;
-  const relative = new Intl.RelativeTimeFormat("he", { numeric: "auto" });
-  /** "היום", "אתמול", "לפני 3 ימים", "לפני חודשיים"… */
-  function timeAgo(ms) {
-    if (!ms) return null;
-    const days = Math.max(0, Math.round((new Date().setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / DAY));
-    return days < 30 ? relative.format(-days, "day")
-      : days < 365 ? relative.format(-Math.floor(days / 30), "month") : relative.format(-Math.floor(days / 365), "year");
   }
 
   // ------------------------------------------------- quick rating: the heart on a card

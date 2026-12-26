@@ -90,6 +90,40 @@
   /** 1 → "דירוג אחד", 3 → "3 דירוגים". */
   const countText = (n, one, many) => (n === 1 ? one : n + " " + many);
 
+  const time = iso => Date.parse(iso) || 0;
+
+  /** Last rating, change or "I've been here" (YYYY-MM-DD), or undefined. */
+  const updatedOf = p => [p.info_updated_at, p.last_used].filter(Boolean).sort().pop();
+  /** The moment to sort by, in ms: updated_at is exact; without it, the latest date we have. */
+  const updatedTime = p => time(p.updated_at) || Math.max(time(p.created_at), time(updatedOf(p)));
+  /** Everything shown under "what visitors wrote", including the text from whoever added the place. */
+  const ownTexts = p => [p.notes, p.experience, p.floor_directions].filter(Boolean);
+
+  const DAY = 86400000;
+  const relative = new Intl.RelativeTimeFormat("he", { numeric: "auto" });
+  /** "היום", "אתמול", "לפני 3 ימים", "לפני חודשיים"… */
+  function timeAgo(ms) {
+    if (!ms) return null;
+    const days = Math.max(0, Math.round((new Date().setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / DAY));
+    return days < 30 ? relative.format(-days, "day")
+      : days < 365 ? relative.format(-Math.floor(days / 30), "month") : relative.format(-Math.floor(days / 365), "year");
+  }
+
+  /** A ranked list. rows: [{name, note, value, part (0-1, draws a bar), label (for screen readers)}]. */
+  function rankList(rows, plain) {
+    return el(plain ? "ul" : "ol", { class: "rank" }, rows.map(r => el("li", {}, [
+      el("div", { class: "rank-line" }, [
+        el("span", { class: "rank-name" }, [r.name, r.note ? el("span", { class: "rank-note", text: " · " + r.note }) : null]),
+        el("span", { class: "rank-value", text: r.value, attrs: r.label ? { role: "img", "aria-label": r.label } : {} })
+      ]),
+      r.part ? el("div", { class: "rank-bar", attrs: { style: "width:" + r.part * 100 + "%" } }) : null
+    ])));
+  }
+
+  const statTile = (label, value) => el("div", { class: "stat-tile" }, [
+    el("strong", { text: typeof value === "number" ? value.toLocaleString("he-IL") : value }), el("span", { text: label })]);
+
   window.M = { el, normalize, distanceKm, formatDistance, formatDate, UNKNOWN, AMENITIES, isValidCoord,
-               SEATING, CLEAN, hearts, ratingOf, countText };
+               SEATING, CLEAN, hearts, ratingOf, countText,
+               updatedOf, updatedTime, ownTexts, timeAgo, rankList, statTile };
 })();

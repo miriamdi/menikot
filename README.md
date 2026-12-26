@@ -15,9 +15,10 @@ Plain HTML/CSS/JavaScript – no build step.
 | `js/app.js` | Map, list, search, filters, sorting, "near me", place details |
 | `js/addplace.js` | "Add a place" form (new places wait for approval) |
 | `js/photos.js` | Choosing, shrinking and uploading photos (used by both forms) |
+| `stats.html`, `js/stats.js` | Public statistics page (only what the map already shows), linked from the about page |
 | `js/report.js` | "Rate / something changed" form for existing places |
-| `supabase/*.sql` | Database setup; run in order: `setup.sql`, then `002` to `009` (`006` explains the two private settings: admin email and Resend key) |
-| `admin.html`, `js/admin.js`, `css/admin.css` | Admin page: log in by email link, then edit, publish or delete submissions |
+| `supabase/*.sql` | Database setup; run in order: `setup.sql`, then `002` to `010` (`006` explains the two private settings: admin email and Resend key) |
+| `admin.html`, `js/admin.js`, `js/admin-stats.js`, `css/admin.css` | Admin page: log in by email link, then edit, publish or delete submissions, and see visitor statistics |
 | `data/places.json` | Saved copy of approved places (fallback) |
 | `assets/` | Logo, icons, social-sharing image |
 | `vendor/` | Copies of Leaflet 1.9.4 and Leaflet.markercluster 1.5.3 (with their licences) |
@@ -57,6 +58,8 @@ In Supabase → **Table Editor**:
 
 - "Near me" asks for location only when tapped; it's used in the browser to sort
   the list and is never saved or sent anywhere.
+- Visits are counted only as totals per hour (`supabase/010_site_stats.sql`), only on the
+  `SITE_URL` address, and never from the admin's own browser.
 - All text from the data is inserted as plain text (never as HTML).
 - A Content-Security-Policy only allows scripts from this site itself.
 - Only the Supabase **public anon key** may ever appear in this repo.

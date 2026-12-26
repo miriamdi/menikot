@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.supabase.co; connect-src 'self' https://*.supabase.co https://nominatim.openstreetmap.org; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>סטטיסטיקה – מניקות</title>
+  <meta name="theme-color" content="#FCEDEA">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css?v=19d9e692">
+</head>
+<body class="about-body">
+  <main class="about">
+    <a href="./">חזרה למפה</a>
+    <h1>המפה במספרים</h1>
+    <p id="stats-msg" role="status">טוענות את הנתונים…</p>
+    <div id="stats"></div>
+  </main>
+  <noscript><p class="notice">כדי לראות את הנתונים צריך להפעיל JavaScript בדפדפן.</p></noscript>
+
+  <script src="js/config.js?v=b4b6d0a8"></script>
+  <script src="js/util.js?v=0a5d5b0d"></script>
+  <script src="js/db.js?v=b818b5e5"></script>
+  <script src="js/stats.js?v=1792fa44"></script>
+</body>
+</html>

@@ -302,6 +302,11 @@
   const ITEMS = { comments: commentItem, photos: photoItem };
   async function load() {
     const wanted = tab;
+    if (wanted === "stats") {
+      const view = await window.MAdminStats.view(api);
+      if (wanted === tab) $("items").replaceChildren(view);
+      return;
+    }
     const rows = await api(wanted === "photos"
       ? "/rest/v1/place_photos?select=*,places(name)&status=eq.pending&order=created_at.desc"
       : wanted === "comments"

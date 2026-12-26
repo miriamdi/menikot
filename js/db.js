@@ -134,6 +134,16 @@
     return res.json();
   }
 
+  /** Count one opening of the site: first today in this browser? first ever? on a phone? */
+  async function countVisit(first, isNew, phone) {
+    const res = await fetchWithTimeout(base() + "/rest/v1/rpc/count_visit", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ p_first: first, p_new: isNew, p_phone: phone })
+    }, 8000);
+    if (!res.ok) throw new Error("Visit count HTTP " + res.status);
+  }
+
   /**
    * Rate a place and/or change its details. `report` keys are column names
    * (rating, comment, needs_key...); leave out whatever wasn't answered.
@@ -196,5 +206,5 @@
     early.catch(() => {}); // whoever calls loadPlaces() handles it
   }
 
-  window.MDB = { loadPlaces, loadPlace, loadComments, loadCommentCounts, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, reportPlace, addPlacePhotos };
+  window.MDB = { loadPlaces, loadPlace, loadComments, loadCommentCounts, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, countVisit, reportPlace, addPlacePhotos };
 })();
