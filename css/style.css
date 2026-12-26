@@ -482,7 +482,6 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .about a { color: var(--green-hover); }
 .about .btn { width: fit-content; margin-top: 14px; }
 .about .btn-primary { color: #fff; }
-.about .about-stats { margin: 0 0 16px; text-decoration: none; }
 
 /* ---------- statistics (stats.html and the admin page) ---------- */
 .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 16px 0; }
