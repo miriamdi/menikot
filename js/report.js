@@ -52,6 +52,7 @@
     sent = "";
     showError("");
     $("rp-place").textContent = p.name;
+    $("rp-saved").textContent = "";
     $("rp-changes").open = false;
     // cleanliness matters most, so it is always visible next to the rating
     $("rp-clean").replaceChildren(changeRow(CHANGES.find(c => c.key === "cleanliness")));
@@ -83,7 +84,7 @@
     CHANGES.forEach(c => { const v = picked(c.key); if (v !== "") changed[c.key] = typed(v); });
     Object.assign(report, changed);
     const told = Object.keys(report).length > 0;
-    // nothing to add (the visit itself is already recorded), or spam trap filled in → close quietly
+    // nothing to add ("the place exists" is already saved), or spam trap filled in → close quietly
     if ((!told && !photos.count() && !sent) || $("rp-website").value) { dlg.close(); return; }
 
     const btn = $("rp-submit"), forPlace = place, done = onSaved;
@@ -118,5 +119,10 @@
     done({ hasComment: Boolean(comment), hasPhotos });
   });
 
-  window.MReport = { open };
+  /** Show above the form whether "the place exists" was saved, if the form of this place is still open. */
+  function note(p, text) {
+    if (dlg.open && place === p) $("rp-saved").textContent = text;
+  }
+
+  window.MReport = { open, note };
 })();

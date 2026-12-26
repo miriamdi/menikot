@@ -16,7 +16,7 @@
   --primary: #BC5467;        /* warm rose: main actions, clusters */
   --pin: #CF6475;            /* lighter rose: map pins */
   --primary-hover: #A34457;
-  --green: #6B7A4B;          /* olive: "I've been here today" */
+  --green: #6B7A4B;          /* olive: "the place exists" */
   --green-hover: #55633A;
   --title: #3A4326;          /* headings */
   --icon: #A3483F;           /* line icons on pink */
@@ -54,7 +54,7 @@
   --i-access: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='4' r='1.7'/%3E%3Cpath d='M11 8v6h5l2.5 5.5M11 10.5h4.5M8.5 11.5a5 5 0 1 0 6.5 6.5'/%3E%3C/svg%3E");
   --i-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21.5s7-6.7 7-12a7 7 0 0 0-14 0c0 5.3 7 12 7 12z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E");
   --i-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E");
-  --i-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 20 1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5 17.5 10'/%3E%3C/svg%3E");
+  --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --i-comment: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E");
   --i-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E");
   --i-heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 20.3 4.3 12.6a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8z'/%3E%3C/svg%3E");
@@ -261,7 +261,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 #place-more { margin-top: 16px; }
 /* icons drawn before the text, in its colour */
 .amenities li::before, .more-list li::before, .place-address::before, .place-dates::before,
-.btn-been::before, .btn-tell::before {
+.btn-been::before {
   content: ""; flex: none; width: 22px; height: 22px; background: currentColor;
   -webkit-mask: var(--icon-img) center / 22px no-repeat; mask: var(--icon-img) center / 22px no-repeat;
 }
@@ -274,8 +274,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .icon-access { --icon-img: var(--i-access); }
 .place-address { --icon-img: var(--i-pin); }
 .place-dates { --icon-img: var(--i-clock); }
-.btn-been { --icon-img: var(--i-pin); }
-.btn-tell { --icon-img: var(--i-pencil); }
+.btn-been { --icon-img: var(--i-check); }
 
 /* what is in the room: an icon in a pink circle, the name below */
 .amenities { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; }
@@ -381,13 +380,13 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .photos a { flex: none; }
 .photos img { display: block; height: 130px; width: auto; max-width: 220px; object-fit: cover; border-radius: var(--radius); }
 
-/* ---------- I've been here ---------- */
+/* ---------- "the place exists" ---------- */
 .been-here { display: grid; gap: 10px; margin: 4px 0 16px; }
 .btn-been { width: 100%; gap: 10px; background: var(--green); color: #fff; box-shadow: var(--shadow-card); }
 .btn-been:hover { background: var(--green-hover); }
-.btn-tell { gap: 10px; }
 .been-here-msg { margin: 0; text-align: center; font-size: .92rem; color: var(--text); min-height: 1.2em; }
-.been-here-msg:empty { display: none; }
+.been-here-msg:empty, .rp-saved:empty { display: none; }
+.rp-saved { margin: 0 0 14px; padding: 9px 14px; border-radius: 10px; background: var(--beige); color: var(--beige-text); font-size: .95rem; }
 
 
 

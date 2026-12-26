@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=f9befb71">
+  <link rel="stylesheet" href="css/style.css?v=4a459ae4">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת המקומות</a>
@@ -140,10 +140,9 @@
       </div>
       <div id="been-here" class="been-here" hidden>
         <button type="button" id="btn-been-here" class="btn btn-been">
-          הייתי כאן היום
+          המקום קיים
         </button>
         <p id="been-here-msg" class="been-here-msg" role="status"></p>
-        <button type="button" id="btn-tell" class="btn btn-secondary btn-tell" hidden>תרצי לספר איך המקום?</button>
       </div>
       <div id="place-comments" class="comments" hidden></div>
       <div id="place-photos" class="photos" hidden></div>
@@ -283,6 +282,7 @@
       <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
       <h2 id="report-title" class="place-title">דירוג ועדכון</h2>
       <p id="rp-place" class="form-intro"></p>
+      <p id="rp-saved" class="rp-saved" role="status"></p>
       <form id="report-form" class="add-form" novalidate>
         <fieldset class="f-row">
           <legend>הדירוג שלך</legend>
@@ -330,8 +330,8 @@
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="js/util.js?v=ce929dda"></script>
   <script src="js/photos.js?v=09d81a2b"></script>
-  <script src="js/report.js?v=e0537acf"></script>
-  <script src="js/app.js?v=95083fde"></script>
+  <script src="js/report.js?v=d0e51a2e"></script>
+  <script src="js/app.js?v=e763ce48"></script>
   <script src="js/addplace.js?v=15910ff6"></script>
 </body>
 </html>

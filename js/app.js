@@ -503,8 +503,8 @@
     } catch (e) { console.warn(e); }
   }
 
-  // "I've been here today": records the visit, then offers the rate / comment / change form.
-  // The visit counts once per place per day on this device (kept only in this browser).
+  // "The place exists": saved right away, and the rate / comment / change form opens.
+  // It counts once per place per day on this device (kept only in this browser).
   const VISIT_KEY = id => "menikot-visited-" + id;
   function todayIso() {
     const d = new Date();
@@ -519,18 +519,19 @@
     $("been-here").hidden = !canVisit;
     beenHerePlace = canVisit ? p : null;
     $("been-here-msg").textContent = "";
-    $("btn-tell").hidden = true; // shown only after tapping "I've been here today"
   }
 
   const visitsInProgress = new Set();
   async function markVisit(p) {
-    if (visitedToday(p)) {
-      $("been-here-msg").textContent = "תודה! הביקור שלך היום כבר נרשם.";
-      return;
-    }
+    const say = text => {
+      if (beenHerePlace !== p) return; // another place was opened meanwhile
+      window.MReport.note(p, text);
+      if (!$("been-here-msg").textContent) $("been-here-msg").textContent = text; // unless the form was already sent
+    };
+    if (visitedToday(p)) { say("תודה! כבר אישרת היום שהמקום קיים."); return; }
     if (visitsInProgress.has(p.id)) return;
     visitsInProgress.add(p.id);
-    let message = "תודה! הביקור נרשם.";
+    let message = "תודה! נשמר שהמקום קיים.";
     try {
       const d = await window.MDB.markVisited(p.id);
       if (!d) throw new Error("not updated");
@@ -541,25 +542,17 @@
       render({ fit: false }); // move it to its new spot in the list right away
     } catch (e) {
       console.warn(e);
-      message = "לא הצלחנו לרשום את הביקור כרגע. נסו שוב בעוד רגע.";
+      message = "האישור שהמקום קיים לא נשמר. אפשר לנסות שוב בעוד רגע.";
     }
     visitsInProgress.delete(p.id);
-    if (beenHerePlace !== p) return; // another place was opened meanwhile
-    drawDates(p);
-    if (!$("been-here-msg").textContent) $("been-here-msg").textContent = message; // unless the form was already sent
+    if (beenHerePlace === p) drawDates(p);
+    say(message);
   }
 
   $("btn-been-here").addEventListener("click", () => {
     const p = beenHerePlace;
     if (!p) return;
     $("been-here-msg").textContent = "";
-    $("btn-tell").hidden = false;
-    markVisit(p);
-  });
-
-  $("btn-tell").addEventListener("click", () => {
-    const p = beenHerePlace;
-    if (!p) return;
     window.MReport.open(p, async ({ hasComment, hasPhotos }) => {
       try {
         const fresh = await window.MDB.loadPlace(p.id);
@@ -567,11 +560,11 @@
       } catch (e) { console.warn(e); } // saved anyway; the next page load shows it
       render({ fit: false });
       openPlace(p, lastOpener);
-      $("btn-tell").hidden = true;
       $("been-here-msg").textContent = "תודה! העדכון נשמר." +
         (hasComment && hasPhotos ? " הטקסט והתמונות יופיעו אחרי בדיקה."
           : hasPhotos ? " התמונות יופיעו אחרי בדיקה." : hasComment ? " הטקסט יופיע אחרי בדיקה." : "");
     });
+    markVisit(p); // after opening, so its message shows in the form
   });
 
   const dialog = $("place-dialog");
