@@ -46,7 +46,7 @@
         points.push({ label: (d.getMonth() + 1) + "." + d.getFullYear(), value: total(new Date(d.getFullYear(), d.getMonth() + 1, 1)) });
       }
     }
-    return lineChart("צמיחה", points, "מקומות", "מספר המקומות במפה");
+    return lineChart("צמיחה", points, "מספר המקומות במפה");
   }
 
   /** Make a section a card: an icon by the title, and rose or olive ("green") for its bars. */

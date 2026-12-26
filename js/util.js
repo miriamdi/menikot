@@ -157,9 +157,9 @@
 
   /**
    * A line over time, oldest on the left, from zero. points: [{label, value}], at least 2.
-   * Pointing at it marks the nearest point and writes its number above the chart.
+   * Up to 7 points each show their number; with more, only the last one does.
    */
-  function lineChart(title, points, unit, summary) {
+  function lineChart(title, points, caption) {
     const max = Math.max(...points.map(p => p.value), 1), last = points.length - 1;
     const x = i => i / last * 100, y = p => 100 - p.value / max * 100;
     const svgEl = (tag, attrs) => {
@@ -173,27 +173,13 @@
     const at = i => "left:" + x(i) + "%;top:" + y(points[i]) + "%";
     const few = points.length <= 7;
     const marked = few ? points.map((p, i) => i) : [last]; // the points that show their number
-    const dot = el("span", { class: "line-dot", attrs: { hidden: true } });
-    const readout = el("span", { class: "chart-readout", text: summary });
     const plot = el("div", { class: "line-plot", attrs: { dir: "ltr", role: "img",
       "aria-label": points.map(p => p.label + ": " + p.value).join(", ") } }, [svg,
-      ...marked.map(i => el("span", { class: "line-dot", attrs: { style: at(i) } })), dot,
+      ...marked.map(i => el("span", { class: "line-dot", attrs: { style: at(i) } })),
       ...marked.map(i => el("span", { class: "line-value", attrs: { style: at(i) }, text: points[i].value }))]);
-    const show = e => {
-      const box = plot.getBoundingClientRect();
-      const i = Math.min(last, Math.max(0, Math.round((e.clientX - box.left) / box.width * last)));
-      dot.setAttribute("style", at(i));
-      dot.hidden = false;
-      readout.textContent = points[i].label + ": " + points[i].value + " " + unit;
-    };
-    plot.addEventListener("pointermove", show);
-    plot.addEventListener("pointerdown", show);
-    plot.addEventListener("pointerleave", e => {
-      if (e.pointerType === "mouse") { dot.hidden = true; readout.textContent = summary; }
-    });
     const labels = few ? points.map((p, i) => i) : [0, Math.floor(last / 2), last];
     return el("section", { class: "chart" }, [
-      el("h2", { text: title }), readout, plot,
+      el("h2", { text: title }), el("span", { class: "chart-readout", text: caption }), plot,
       el("div", { class: "line-axis", attrs: { dir: "ltr", "aria-hidden": "true" } },
         labels.map(i => el("span", { text: points[i].label, attrs: { style: "left:" + x(i) + "%" } })))
     ]);
