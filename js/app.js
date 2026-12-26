@@ -15,7 +15,7 @@
     query: "",
     filters: new Set(),
     sort: "updated",     // "updated" or "distance"
-    commentCounts: null, // Map place.id -> approved comments; null until loaded
+    comments: null,      // Map place.id -> texts of its approved comments; null until loaded
     userPos: null,       // {lat,lng} – kept in memory only, never stored or sent
     isSample: false,
     live: false          // true when places came from the database (so "I've been here" can work)
@@ -68,6 +68,7 @@
     if (!p || !p.id || !p.name || !isValidCoord(lat, lng)) return null;
     const out = Object.assign({}, p, { lat, lng });
     out._search = normalize([p.name, p.city, p.address].join(" "));
+    out._texts = normalize(ownTexts(p).join(" "));
     return out;
   }
 
@@ -143,7 +144,7 @@
     if (cache) {
       state.live = true; // these came from the database; corrected below if it can't be reached now
       setPlaces(cache.places);
-      loadCommentCounts();
+      loadAllComments();
     }
     let res = null;
     try {
@@ -155,7 +156,7 @@
       state.live = true;
       writeCache(res.places);
       if (!cache || JSON.stringify(cache.places) !== JSON.stringify(res.places)) setPlaces(res.places);
-      loadCommentCounts();
+      loadAllComments();
       return;
     }
     state.live = false;
@@ -185,7 +186,7 @@
   // ---------------------------------------------------------------- sort
   const byCity = (a, b) => (a.city || "").localeCompare(b.city || "", "he") || a.name.localeCompare(b.name, "he");
   const commentsOf = p => ownTexts(p).length +
-    ((state.commentCounts && state.commentCounts.get(p.id)) || 0);
+    ((state.comments && state.comments.get(p.id)) || []).length;
 
   // best first (ties go by city and name)
   const SORTS = {
@@ -205,7 +206,7 @@
     box.querySelector(".count-text").textContent = countText(n, one, many);
   }
   const drawCommentCount = (box, p) => // nothing while the total isn't known yet
-    drawCount(box, state.live && !state.commentCounts ? 0 : commentsOf(p), "תגובה אחת", "תגובות");
+    drawCount(box, state.live && !state.comments ? 0 : commentsOf(p), "תגובה אחת", "תגובות");
 
   /** The number of comments, for a card (the icon comes from the CSS). */
   function cardComments(p) {
@@ -217,22 +218,29 @@
     return box;
   }
 
-  let countsLoading = false;
-  async function loadCommentCounts() {
-    if (!state.live || state.commentCounts || countsLoading) return;
-    countsLoading = true;
+  const commentSearch = new Map(); // place.id -> its comments as one text, ready for searching
+  let commentsLoading = false;
+  async function loadAllComments() {
+    if (!state.live || state.comments || commentsLoading) return;
+    commentsLoading = true;
     try {
-      state.commentCounts = await window.MDB.loadCommentCounts();
+      state.comments = await window.MDB.loadAllComments();
+      state.comments.forEach((texts, id) => commentSearch.set(id, normalize(texts.join(" "))));
+      if (state.query) render({ fit: false }); // she searched before they arrived
       document.querySelectorAll("#place-list .card-comments").forEach((box, i) => drawCommentCount(box, state.visible[i]));
     } catch (e) { console.warn(e); }
-    countsLoading = false;
+    commentsLoading = false;
   }
+
+  // In comments a word must match from its start (after letters like ה, ב, ש), so that
+  // searching for the city לוד doesn't find every comment with the word ילוד.
+  const inComments = w => new RegExp("(?:^|[^\\p{L}\\p{N}])[והבכלמש]{0,3}" + w.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"), "u");
 
   function applyFilters() {
     const q = normalize(state.query);
-    const words = q ? q.split(" ") : [];
+    const words = q ? q.split(" ").map(w => ({ w, re: inComments(w) })) : [];
     let list = state.places.filter(p =>
-      words.every(w => p._search.includes(w)) &&
+      words.every(({ w, re }) => p._search.includes(w) || re.test(p._texts) || re.test(commentSearch.get(p.id) || "")) &&
       [...state.filters].every(key => (FILTERS[key] ? FILTERS[key](p) : p[key] === true))
     );
     if (state.userPos) list.forEach(p => { p._dist = distanceKm(state.userPos, p); });

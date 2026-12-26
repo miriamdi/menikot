@@ -190,14 +190,14 @@
       "&order=created_at.desc&limit=10&place_id=eq." + encodeURIComponent(id));
   }
 
-  /** Approved comments per place: Map of place id -> number. */
-  async function loadCommentCounts() {
-    const counts = new Map(), page = 1000; // the API returns at most 1000 rows at a time
+  /** All approved comments: Map of place id -> their texts. */
+  async function loadAllComments() {
+    const texts = new Map(), page = 1000; // the API returns at most 1000 rows at a time
     for (let offset = 0; ; offset += page) {
-      const rows = await getRows("place_reports?select=place_id&comment_status=eq.approved&comment=not.is.null" +
+      const rows = await getRows("place_reports?select=place_id,comment&comment_status=eq.approved&comment=not.is.null" +
         "&order=id.asc&limit=" + page + "&offset=" + offset);
-      rows.forEach(r => counts.set(r.place_id, (counts.get(r.place_id) || 0) + 1));
-      if (rows.length < page) return counts;
+      rows.forEach(r => texts.set(r.place_id, (texts.get(r.place_id) || []).concat(r.comment)));
+      if (rows.length < page) return texts;
     }
   }
 
@@ -206,5 +206,5 @@
     early.catch(() => {}); // whoever calls loadPlaces() handles it
   }
 
-  window.MDB = { loadPlaces, loadPlace, loadComments, loadCommentCounts, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, countVisit, reportPlace, addPlacePhotos };
+  window.MDB = { loadPlaces, loadPlace, loadComments, loadAllComments, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, countVisit, reportPlace, addPlacePhotos };
 })();

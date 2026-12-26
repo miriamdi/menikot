@@ -72,14 +72,14 @@
       $("stats-msg").textContent = "לא הצלחנו לטעון את הנתונים כרגע. נסי שוב בעוד כמה דקות.";
       return;
     }
-    let counts = null; // approved comments per place; null = not known now
+    let texts = null; // approved comments per place; null = not known now
     if (res.source === "live") {
-      try { counts = await window.MDB.loadCommentCounts(); } catch (e) { console.warn(e); }
+      try { texts = await window.MDB.loadAllComments(); } catch (e) { console.warn(e); }
     }
     const places = res.places.filter(p => p && p.id && p.name && isValidCoord(Number(p.lat), Number(p.lng)));
     const views = p => Number(p.view_count) || 0;
     // counted like on the cards of the main page
-    const comments = p => ownTexts(p).length + (counts.get(p.id) || 0);
+    const comments = p => ownTexts(p).length + (texts.get(p.id) || []).length;
 
     const rated = places.map(p => ({ p, r: ratingOf(p) })).filter(x => x.r.avg);
     // from 4 up is "high" (like the filter on the map), the rest is "low", so no place is in both lists
@@ -94,12 +94,12 @@
         statTile("חדרי הנקה", places.length),
         statTile("צפיות", sum(places, views)),
         statTile("דירוגים", sum(places, p => ratingOf(p).count)),
-        counts && statTile("תגובות", sum(places, comments))
+        texts && statTile("תגובות", sum(places, comments))
       ]),
       card(section("הכי נצפים", bars(top(places, views), views)), "eye", "rose"),
       card(section("הדירוג הכי גבוה", byRating(rated.filter(x => x.r.avg >= 4), -1)), "heart-full", "rose"),
       card(section("הדירוג הכי נמוך", byRating(rated.filter(x => x.r.avg < 4), 1)), "heart", "rose"),
-      counts && card(section("הכי הרבה תגובות", bars(top(places, comments), comments)), "comment", "rose"),
+      texts && card(section("הכי הרבה תגובות", bars(top(places, comments), comments)), "comment", "rose"),
       card(section("עודכנו לאחרונה", top(places, updatedTime).map(p => ({ name: p.name, note: p.city,
         value: formatDate(updatedTime(p)) }))), "clock", "rose"),
       places.length ? card(el("section", {}, [el("h2", { text: "לפי אזור" }), rankList(regionRows(places), true)]), "pin", "green") : null,
