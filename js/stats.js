@@ -49,11 +49,11 @@
     return lineChart("צמיחה", points, "מספר המקומות במפה");
   }
 
-  /** Make a section a card: an icon by the title (or null), and rose or olive ("green") for its bars. */
+  /** Make a section a card: an icon by the title, and rose or olive ("green") for its bars. */
   function card(node, icon, tone) {
     if (!node) return null;
     node.classList.add("stat-card", "tone-" + tone);
-    if (icon) node.querySelector("h2").prepend(el("span", { class: "ico ico-" + icon, attrs: { "aria-hidden": "true" } }));
+    node.querySelector("h2").prepend(el("span", { class: "ico ico-" + icon, attrs: { "aria-hidden": "true" } }));
     return node;
   }
   function section(title, rows) {
@@ -91,15 +91,15 @@
 
     $("stats").replaceChildren(...[
       el("div", { class: "stat-tiles" }, [
-        statTile("מקומות", places.length, "pin"),
-        statTile("צפיות", sum(places, views), "eye"),
-        statTile("דירוגים", sum(places, p => ratingOf(p).count), "heart"),
-        counts && statTile("תגובות", sum(places, comments), "comment")
+        statTile("מקומות", places.length),
+        statTile("צפיות", sum(places, views)),
+        statTile("דירוגים", sum(places, p => ratingOf(p).count)),
+        counts && statTile("תגובות", sum(places, comments))
       ]),
-      card(section("הכי נצפים", bars(top(places, views), views)), null, "rose"),
-      card(section("הדירוג הכי גבוה", byRating(rated.filter(x => x.r.avg >= 4), -1)), null, "rose"),
-      card(section("הדירוג הכי נמוך", byRating(rated.filter(x => x.r.avg < 4), 1)), null, "rose"),
-      counts && card(section("הכי הרבה תגובות", bars(top(places, comments), comments)), null, "rose"),
+      card(section("הכי נצפים", bars(top(places, views), views)), "eye", "rose"),
+      card(section("הדירוג הכי גבוה", byRating(rated.filter(x => x.r.avg >= 4), -1)), "heart-full", "rose"),
+      card(section("הדירוג הכי נמוך", byRating(rated.filter(x => x.r.avg < 4), 1)), "heart", "rose"),
+      counts && card(section("הכי הרבה תגובות", bars(top(places, comments), comments)), "comment", "rose"),
       card(section("עודכנו לאחרונה", top(places, updatedTime).map(p => ({ name: p.name, note: p.city,
         value: formatDate(updatedTime(p)) }))), "clock", "rose"),
       places.length ? card(el("section", {}, [el("h2", { text: "לפי אזור" }), rankList(regionRows(places), true)]), "pin", "green") : null,

@@ -121,9 +121,7 @@
     ])));
   }
 
-  /** icon (optional): one of the "ico-" classes in style.css. */
-  const statTile = (label, value, icon) => el("div", { class: "stat-tile" }, [
-    icon ? el("span", { class: "ico ico-" + icon, attrs: { "aria-hidden": "true" } }) : null,
+  const statTile = (label, value) => el("div", { class: "stat-tile" }, [
     el("strong", { text: typeof value === "number" ? value.toLocaleString("he-IL") : value }), el("span", { text: label })]);
 
   /**
