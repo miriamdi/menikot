@@ -484,22 +484,32 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .about .btn { width: fit-content; margin-top: 14px; }
 .about .btn-primary { color: #fff; }
 
-/* the top of these pages: the logo, and on a computer also the menu; phones keep the "back to the map" link */
-.page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 24px; padding-top: max(12px, env(safe-area-inset-top));
-  background: var(--header); border-bottom: 1px solid var(--border); }
+/* the top of these pages: the logo and the menu. On phones the links are a second row, and "add" stays by the logo */
+.page-header { position: relative; padding: 12px 20px 0; padding-top: max(12px, env(safe-area-inset-top)); background: var(--header); border-bottom: 1px solid var(--border); }
 .page-header a { text-decoration: none; }
-.page-brand { display: flex; align-items: center; gap: 10px; font-family: var(--title-font); font-size: 1.9rem; line-height: 1; color: var(--title); }
+.page-brand { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-inline-end: 168px; font-family: var(--title-font); font-size: 1.9rem; line-height: 1; color: var(--title); }
 .page-brand .tagline { display: block; font-family: "Heebo", system-ui, sans-serif; }
-.page-nav { display: none; flex: none; }
+.page-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.page-nav a:not(.add-btn) { display: flex; align-items: center; min-height: 44px; padding: 3px 3px 0; font-size: .95rem; white-space: nowrap; color: var(--text);
+  border-bottom: 3px solid transparent; }
+.page-nav a:not(.add-btn):hover { color: var(--primary-hover); }
+.page-nav a[aria-current="page"]:not(.add-btn) { color: var(--primary-hover); font-weight: 500; border-bottom-color: var(--primary); }
+@media (max-width: 899px) {
+  .page-nav .add-btn { position: absolute; top: max(14px, env(safe-area-inset-top)); inset-inline-end: 16px; padding-inline: 13px; font-size: .88rem; }
+}
+@media (max-width: 479px) { /* no room for it next to the button */
+  .page-brand .tagline { display: none; }
+}
+@media (max-width: 374px) { /* small phones */
+  .page-header { padding-inline: 14px; }
+  .page-brand { font-size: 1.6rem; gap: 7px; }
+}
 @media (min-width: 900px) {
-  .page-header { padding: 12px 28px; }
-  .page-nav { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 40px); }
-  .page-nav a:not(.add-btn) { display: flex; align-items: center; min-height: 44px; padding: 3px 3px 0; font-size: 1rem; color: var(--text);
-    border-bottom: 3px solid transparent; }
-  .page-nav a:not(.add-btn):hover { color: var(--primary-hover); }
-  .page-nav a[aria-current="page"]:not(.add-btn) { color: var(--primary-hover); font-weight: 500; border-bottom-color: var(--primary); }
+  .page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 28px; }
+  .page-brand { margin-inline-end: 0; }
+  .page-nav { flex: none; gap: clamp(18px, 2.6vw, 40px); margin-top: 0; }
+  .page-nav a:not(.add-btn) { font-size: 1rem; }
   .page-nav .add-btn { margin-inline-start: 12px; }
-  .back-link { display: none; }
 }
 
 /* ---------- statistics (stats.html and the admin page) ---------- */
