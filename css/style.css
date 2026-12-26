@@ -494,11 +494,12 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .page-nav { display: none; flex: none; }
 @media (min-width: 900px) {
   .page-header { padding: 12px 28px; }
-  .page-nav { display: flex; align-items: center; gap: 6px; }
-  .page-nav a:not(.add-btn) { display: flex; align-items: center; min-height: 44px; padding: 6px 16px; font-size: .95rem; color: var(--green-hover); border-radius: var(--pill); }
-  .page-nav a:not(.add-btn):hover { color: var(--primary); }
-  .page-nav a[aria-current="page"] { background: var(--blush); color: var(--blush-text); font-weight: 500; }
-  .page-nav .add-btn { margin-inline-start: 10px; }
+  .page-nav { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 40px); }
+  .page-nav a:not(.add-btn) { display: flex; align-items: center; min-height: 44px; padding: 3px 3px 0; font-size: 1rem; color: var(--text);
+    border-bottom: 3px solid transparent; }
+  .page-nav a:not(.add-btn):hover { color: var(--primary-hover); }
+  .page-nav a[aria-current="page"]:not(.add-btn) { color: var(--primary-hover); font-weight: 500; border-bottom-color: var(--primary); }
+  .page-nav .add-btn { margin-inline-start: 12px; }
   .back-link { display: none; }
 }
 
