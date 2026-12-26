@@ -33,6 +33,7 @@
   --muted: #67625A;
   --comment: #55463F;        /* visitor text */
   --primary-soft: #FDEBEA;
+  --sage: #C6D0B2;           /* strip above the menu */
   --border: #F5E1DD;         /* hairlines */
   --line: #E8CBC7;           /* outlines of controls */
   --focus: #6B7A4B;
@@ -485,15 +486,17 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .about .btn-primary { color: #fff; }
 
 /* the top of these pages: the logo and the menu. On phones the links are a second row, and "add" stays by the logo */
-.page-header { position: relative; padding: 12px 20px 0; padding-top: max(12px, env(safe-area-inset-top)); background: var(--header); border-bottom: 1px solid var(--border); }
+.page-header { position: relative; padding: 12px 20px 0; padding-top: max(12px, env(safe-area-inset-top)); background: var(--surface); border-top: 6px solid var(--sage); border-radius: 0 0 16px 16px; box-shadow: var(--shadow-card); }
 .page-header a { text-decoration: none; }
 .page-brand { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-inline-end: 168px; font-family: var(--title-font); font-size: 1.9rem; line-height: 1; color: var(--title); }
 .page-brand .tagline { display: block; font-family: "Heebo", system-ui, sans-serif; }
 .page-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
-.page-nav a:not(.add-btn) { display: flex; align-items: center; min-height: 44px; padding: 3px 3px 0; font-size: .95rem; white-space: nowrap; color: var(--text);
-  border-bottom: 3px solid transparent; }
+.page-nav a:not(.add-btn) { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 3px; font-size: .95rem; white-space: nowrap; color: var(--title); }
 .page-nav a:not(.add-btn):hover { color: var(--primary-hover); }
-.page-nav a[aria-current="page"]:not(.add-btn) { color: var(--primary-hover); font-weight: 500; border-bottom-color: var(--primary); }
+.page-nav a[aria-current="page"]:not(.add-btn) { color: var(--primary-hover); font-weight: 500; }
+.page-nav a[aria-current="page"]::after { content: ""; position: absolute; inset-inline: -3px; bottom: 3px; height: 3px; border-radius: var(--pill); background: var(--primary); }
+.page-nav .add-btn { background: var(--surface); color: var(--primary-hover); border: 1.5px solid var(--primary); box-shadow: none; }
+.page-nav .add-btn:hover { background: var(--primary-soft); }
 @media (max-width: 899px) {
   .page-nav .add-btn { position: absolute; top: max(14px, env(safe-area-inset-top)); inset-inline-end: 16px; padding-inline: 13px; font-size: .88rem; }
 }
@@ -505,7 +508,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
   .page-brand { font-size: 1.6rem; gap: 7px; }
 }
 @media (min-width: 900px) {
-  .page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 28px; }
+  .page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 14px 20px 0; padding: 12px 28px; border-radius: 16px; }
   .page-brand { margin-inline-end: 0; }
   .page-nav { flex: none; gap: clamp(18px, 2.6vw, 40px); margin-top: 0; }
   .page-nav a:not(.add-btn) { font-size: 1rem; }
