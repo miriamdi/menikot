@@ -10,11 +10,22 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=b9f19320">
+  <link rel="stylesheet" href="css/style.css?v=e6382394">
 </head>
 <body class="about-body">
+  <!-- computer only; the same on stats.html, rights.html and about.html -->
+  <header class="page-header">
+    <a class="page-brand" href="./"><img src="assets/logo.svg" alt="" width="40" height="40"> מניקות</a>
+    <nav class="page-nav" aria-label="ראשי">
+      <a href="./">מפה</a>
+      <a href="stats.html" aria-current="page">המפה במספרים</a>
+      <a href="rights.html">הזכות להניק</a>
+      <a href="about.html">אודות</a>
+      <a class="add-btn" href="./#add"><span aria-hidden="true">＋</span> הוספת מקום</a>
+    </nav>
+  </header>
   <main class="about">
-    <a href="./">חזרה למפה</a>
+    <a class="back-link" href="./">חזרה למפה</a>
     <h1>המפה במספרים</h1>
     <p id="stats-msg" role="status">טוענות את הנתונים…</p>
     <div id="stats"></div>

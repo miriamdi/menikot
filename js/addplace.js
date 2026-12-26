@@ -22,6 +22,11 @@
     $("f-name").focus();
   }
   $("open-add").addEventListener("click", openForm);
+  // "add a place" in the menu of the other pages leads to ./#add
+  if (location.hash === "#add") {
+    history.replaceState(null, "", location.pathname + location.search); // so a reload doesn't open it again
+    openForm();
+  }
   /** Opens the form with the pin already on a spot she tapped on the big map. */
   window.MAdd = {
     openAt(lat, lng, zoom) {

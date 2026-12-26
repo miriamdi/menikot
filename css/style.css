@@ -483,6 +483,21 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .about .btn { width: fit-content; margin-top: 14px; }
 .about .btn-primary { color: #fff; }
 
+/* the menu at the top of these pages, on a computer; phones keep the "back to the map" link */
+.page-header { display: none; }
+@media (min-width: 900px) {
+  .page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 28px;
+    background: var(--header); border-bottom: 1px solid var(--border); }
+  .page-header a { text-decoration: none; }
+  .page-brand { display: flex; align-items: center; gap: 10px; font-family: var(--title-font); font-size: 1.9rem; line-height: 1; color: var(--title); }
+  .page-nav { display: flex; align-items: center; gap: 6px; }
+  .page-nav a:not(.add-btn) { display: flex; align-items: center; min-height: 44px; padding: 6px 16px; font-size: .95rem; color: var(--green-hover); border-radius: var(--pill); }
+  .page-nav a:not(.add-btn):hover { color: var(--primary); }
+  .page-nav a[aria-current="page"] { background: var(--blush); color: var(--blush-text); font-weight: 500; }
+  .page-nav .add-btn { margin-inline-start: 10px; }
+  .back-link { display: none; }
+}
+
 /* ---------- statistics (stats.html and the admin page) ---------- */
 .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 16px 0; }
 .stat-tile { display: flex; flex-direction: column; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
