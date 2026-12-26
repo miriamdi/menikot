@@ -470,6 +470,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .about h1 { margin: 24px 0 12px; font-family: var(--title-font); font-weight: 400; font-size: 2.3rem; line-height: 1.1; color: var(--title); }
 .about h2 { margin: 36px 0 6px; font-family: var(--title-font); font-weight: 400; font-size: 1.6rem; line-height: 1.2; color: var(--title); }
 .about p { margin: 0 0 10px; }
+.about hr { margin: 32px 0 16px; border: 0; border-top: 1px solid var(--line); }
 .about a { color: var(--green-hover); }
 .about .btn { width: fit-content; margin-top: 14px; }
 .about .btn-primary { color: #fff; }
