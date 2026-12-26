@@ -3,7 +3,7 @@
   "use strict";
   const { el, isValidCoord, formatDate, ratingOf, updatedTime, ownTexts, rankList, statTile } = window.M;
   const $ = id => document.getElementById(id);
-  const TOP = 10;
+  const TOP = 5;
 
   function section(title, rows) {
     return rows.length ? el("section", {}, [el("h2", { text: title }), rankList(rows)]) : null;

@@ -86,7 +86,7 @@
       el("section", {}, [el("h2", { text: "ממוצע ביקורים לפי יום בשבוע" }), rankList(byWeekday(days, s.counting_since), true)]),
       columns("ביקורים לפי שעה", s.hours.map((value, h) => ({ label: String(h).padStart(2, "0") + ":00", value })), "ביקורים"),
       s.top_places.length ? el("section", {}, [el("h2", { text: "הכי נצפים בתקופה" }),
-        rankList(s.top_places.map(p => ({ name: p.name, note: p.city, value: p.views, part: p.views / s.top_places[0].views })))]) : null,
+        rankList(s.top_places.slice(0, 5).map(p => ({ name: p.name, note: p.city, value: p.views, part: p.views / s.top_places[0].views })))]) : null,
       el("section", {}, [el("h2", { text: "מה נשלח בתקופה" }), el("div", { class: "stat-tiles" }, [
         statTile("דירוגים", sum(days, "ratings")),
         statTile("תגובות", sum(days, "comments")),
