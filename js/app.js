@@ -531,7 +531,7 @@
     if (visitedToday(p)) { say("תודה! כבר אישרת היום שהמקום עדיין קיים."); return; }
     if (visitsInProgress.has(p.id)) return;
     visitsInProgress.add(p.id);
-    let message = "תודה! נשמר שהמקום עדיין קיים.";
+    let message = "תודה! עדכנו שהמקום עדיין קיים.";
     try {
       const d = await window.MDB.markVisited(p.id);
       if (!d) throw new Error("not updated");
