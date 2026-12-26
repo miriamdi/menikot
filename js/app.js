@@ -528,10 +528,10 @@
       window.MReport.note(p, text);
       if (!$("been-here-msg").textContent) $("been-here-msg").textContent = text; // unless the form was already sent
     };
-    if (visitedToday(p)) { say("תודה! כבר אישרת היום שהמקום קיים."); return; }
+    if (visitedToday(p)) { say("תודה! כבר אישרת היום שהמקום עדיין קיים."); return; }
     if (visitsInProgress.has(p.id)) return;
     visitsInProgress.add(p.id);
-    let message = "תודה! נשמר שהמקום קיים.";
+    let message = "תודה! נשמר שהמקום עדיין קיים.";
     try {
       const d = await window.MDB.markVisited(p.id);
       if (!d) throw new Error("not updated");
@@ -542,7 +542,7 @@
       render({ fit: false }); // move it to its new spot in the list right away
     } catch (e) {
       console.warn(e);
-      message = "האישור שהמקום קיים לא נשמר. אפשר לנסות שוב בעוד רגע.";
+      message = "האישור שהמקום עדיין קיים לא נשמר. אפשר לנסות שוב בעוד רגע.";
     }
     visitsInProgress.delete(p.id);
     if (beenHerePlace === p) drawDates(p);
