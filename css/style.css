@@ -58,6 +58,8 @@
   --i-comment: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E");
   --i-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E");
   --i-heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 20.3 4.3 12.6a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8z'/%3E%3C/svg%3E");
+  --i-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  --i-growth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17.5l6-6 4 4 8-8.5M15.5 7H21v5.5'/%3E%3C/svg%3E");
   --i-heart-full: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 20.3 4.3 12.6a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8z'/%3E%3C/svg%3E");
   font-size: 17px;
 }
@@ -531,12 +533,27 @@ ol.rank .rank-line::before { content: counter(rank); flex: none; min-width: 1.5e
 /* the public statistics page: cards, with olive or rose bars */
 .stat-card { --tint: var(--blush); --tint-text: var(--blush-text); margin-top: 16px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
 .stat-card.tone-green { --tint: var(--beige); --tint-text: var(--beige-text); }
-.tone-green .rank-bar, .tone-green .chart-bar { background: var(--green); }
-.tone-green .chart-col:hover .chart-bar { background: var(--green-hover); }
+.tone-green .rank-bar { background: var(--green); }
 .about .stat-card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
-.stat-emoji { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--tint); font-size: 1.05rem; line-height: 1; }
+.ico { flex: none; width: 24px; height: 24px; background: var(--primary); -webkit-mask: var(--icon-img) center / contain no-repeat; mask: var(--icon-img) center / contain no-repeat; }
+.ico-pin { --icon-img: var(--i-pin); }
+.ico-eye { --icon-img: var(--i-eye); }
+.ico-heart { --icon-img: var(--i-heart); }
+.ico-heart-full { --icon-img: var(--i-heart-full); }
+.ico-comment { --icon-img: var(--i-comment); }
+.ico-clock { --icon-img: var(--i-clock); }
+.ico-growth { --icon-img: var(--i-growth); }
 .stat-card ol.rank .rank-line::before { min-width: 24px; margin-inline-end: 0; border-radius: var(--pill); background: var(--tint); color: var(--tint-text); font-size: .82rem; line-height: 24px; text-align: center; }
-.about .stat-tile { border: 0; background: var(--blush); }
+.about .stat-tile { align-items: center; border: 0; background: var(--blush); text-align: center; }
 .about .stat-tile:nth-child(even) { background: var(--beige); }
 .about .stat-tile strong { font-family: var(--title-font); font-weight: 400; font-size: 2.1rem; line-height: 1.1; }
 .about .stat-tile span { color: var(--text); }
+.about .stat-tile .ico { margin-bottom: 4px; }
+.line-plot { position: relative; height: 130px; margin: 28px 20px 0; border-bottom: 1px solid var(--line); touch-action: pan-y; }
+.line-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.line-area { fill: var(--beige); opacity: .5; }
+.line-path { fill: none; stroke: var(--green); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.line-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid var(--surface); border-radius: 50%; background: var(--green); box-sizing: border-box; }
+.line-value { position: absolute; transform: translate(-50%, calc(-100% - 7px)); font-size: .85rem; font-weight: 500; line-height: 1.2; }
+.line-axis { position: relative; height: 20px; margin: 5px 20px 0; font-size: .78rem; color: var(--muted); }
+.line-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }

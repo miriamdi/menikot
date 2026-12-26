@@ -1,7 +1,7 @@
 // מניקות – public statistics page. Uses only what the map already shows about each place.
 (function () {
   "use strict";
-  const { el, isValidCoord, formatDate, ratingOf, updatedTime, ownTexts, rankList, statTile, columnChart } = window.M;
+  const { el, isValidCoord, formatDate, ratingOf, updatedTime, ownTexts, rankList, statTile, lineChart } = window.M;
   const $ = id => document.getElementById(id);
   const TOP = 5;
 
@@ -28,7 +28,7 @@
       ({ name, value: n + " (" + Math.round(n / places.length * 100) + "%)", part: n / max }));
   }
 
-  /** How many places there were at the end of each day; per week or month once the map is older. */
+  /** How many places there were at the end of each day; per week or month once the map is older. Starts from zero, before the first place. */
   function growth(places) {
     const added = places.map(p => Date.parse(p.created_at)).filter(Boolean).sort((a, b) => a - b);
     if (!added.length) return null;
@@ -37,23 +37,23 @@
     const total = end => added.filter(t => t < end).length;
     if (days <= 210) {
       const step = days <= 30 ? 1 : 7;
-      for (let back = Math.floor(days / step) * step; back >= 0; back -= step) {
+      for (let back = (Math.floor(days / step) + 1) * step; back >= 0; back -= step) {
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
         points.push({ label: d.getDate() + "." + (d.getMonth() + 1), value: total(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) });
       }
     } else {
-      for (let d = new Date(first.getFullYear(), first.getMonth(), 1); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+      for (let d = new Date(first.getFullYear(), first.getMonth() - 1, 1); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
         points.push({ label: (d.getMonth() + 1) + "." + d.getFullYear(), value: total(new Date(d.getFullYear(), d.getMonth() + 1, 1)) });
       }
     }
-    return columnChart("המפה גדלה", points, "מקומות", "מספר המקומות במפה, מ-" + formatDate(first) + " ועד היום");
+    return lineChart("צמיחה", points, "מקומות", "מספר המקומות במפה");
   }
 
-  /** Make a section a card: a small emoji by the title, and rose or olive ("green") for its bars. */
-  function card(node, emoji, tone) {
+  /** Make a section a card: an icon by the title, and rose or olive ("green") for its bars. */
+  function card(node, icon, tone) {
     if (!node) return null;
     node.classList.add("stat-card", "tone-" + tone);
-    node.querySelector("h2").prepend(el("span", { class: "stat-emoji", text: emoji, attrs: { "aria-hidden": "true" } }));
+    node.querySelector("h2").prepend(el("span", { class: "ico ico-" + icon, attrs: { "aria-hidden": "true" } }));
     return node;
   }
   function section(title, rows) {
@@ -91,19 +91,19 @@
 
     $("stats").replaceChildren(...[
       el("div", { class: "stat-tiles" }, [
-        statTile("מקומות", places.length),
-        statTile("צפיות", sum(places, views)),
-        statTile("דירוגים", sum(places, p => ratingOf(p).count)),
-        counts && statTile("תגובות", sum(places, comments))
+        statTile("מקומות", places.length, "pin"),
+        statTile("צפיות", sum(places, views), "eye"),
+        statTile("דירוגים", sum(places, p => ratingOf(p).count), "heart"),
+        counts && statTile("תגובות", sum(places, comments), "comment")
       ]),
-      card(growth(places), "🌱", "green"),
-      places.length ? card(el("section", {}, [el("h2", { text: "איפה המקומות" }), rankList(regionRows(places), true)]), "🧭", "green") : null,
-      card(section("הכי נצפים", bars(top(places, views), views)), "👀", "rose"),
-      card(section("הדירוג הכי גבוה", byRating(rated.filter(x => x.r.avg >= 4), -1)), "🌷", "rose"),
-      card(section("הדירוג הכי נמוך", byRating(rated.filter(x => x.r.avg < 4), 1)), "🍂", "rose"),
-      counts && card(section("הכי הרבה תגובות", bars(top(places, comments), comments)), "💬", "rose"),
+      card(section("הכי נצפים", bars(top(places, views), views)), "eye", "rose"),
+      card(section("הדירוג הכי גבוה", byRating(rated.filter(x => x.r.avg >= 4), -1)), "heart-full", "rose"),
+      card(section("הדירוג הכי נמוך", byRating(rated.filter(x => x.r.avg < 4), 1)), "heart", "rose"),
+      counts && card(section("הכי הרבה תגובות", bars(top(places, comments), comments)), "comment", "rose"),
       card(section("עודכנו לאחרונה", top(places, updatedTime).map(p => ({ name: p.name, note: p.city,
-        value: formatDate(updatedTime(p)) }))), "🕊️", "green")
+        value: formatDate(updatedTime(p)) }))), "clock", "rose"),
+      places.length ? card(el("section", {}, [el("h2", { text: "לפי אזור" }), rankList(regionRows(places), true)]), "pin", "green") : null,
+      card(growth(places), "growth", "green")
     ].filter(Boolean));
     $("stats-msg").textContent = res.source === "live" ? ""
       : "המאגר לא זמין כרגע. אלה נתונים שמורים" + (res.exportedAt ? " מ-" + formatDate(res.exportedAt) : "") + ".";
