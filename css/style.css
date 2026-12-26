@@ -482,6 +482,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .about a { color: var(--green-hover); }
 .about .btn { width: fit-content; margin-top: 14px; }
 .about .btn-primary { color: #fff; }
+.about .about-stats { margin: 0 0 16px; text-decoration: none; }
 
 /* ---------- statistics (stats.html and the admin page) ---------- */
 .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 16px 0; }
@@ -492,7 +493,10 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .rank li { padding: 9px 0; border-bottom: 1px solid var(--border); }
 .rank li:last-child { border-bottom: 0; }
 .rank-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.rank-name { min-width: 0; overflow-wrap: anywhere; }
+.rank-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+ol.rank { counter-reset: rank; }
+ol.rank li { counter-increment: rank; }
+ol.rank .rank-line::before { content: counter(rank); flex: none; min-width: 1.5em; margin-inline-end: -6px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rank-note { color: var(--muted); font-size: .88rem; }
 .rank-value { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
 .rank-bar { height: 6px; min-width: 2px; margin-top: 5px; border-radius: 0 4px 4px 0; background: var(--primary); }

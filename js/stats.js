@@ -30,8 +30,12 @@
     // counted like on the cards of the main page
     const comments = p => ownTexts(p).length + (counts.get(p.id) || 0);
 
-    const rated = places.map(p => ({ p, r: ratingOf(p) })).filter(x => x.r.avg >= 4)
-      .sort((a, b) => b.r.avg - a.r.avg || b.r.count - a.r.count || a.p.name.localeCompare(b.p.name, "he")).slice(0, TOP);
+    const rated = places.map(p => ({ p, r: ratingOf(p) })).filter(x => x.r.avg);
+    // from 4 up is "high" (like the filter on the map), the rest is "low", so no place is in both lists
+    const byRating = (list, sign) => list
+      .sort((a, b) => sign * (a.r.avg - b.r.avg) || b.r.count - a.r.count || a.p.name.localeCompare(b.p.name, "he")).slice(0, TOP)
+      .map(({ p, r }) => ({ name: p.name, note: p.city, value: r.avg.toFixed(1) + " ♥ (" + r.count + ")",
+        label: "דירוג " + r.avg.toFixed(1) + " מתוך 5, מספר דירוגים: " + r.count }));
     const bars = (list, value) => list.map(p => ({ name: p.name, note: p.city, value: value(p), part: value(p) / value(list[0]) }));
 
     $("stats").replaceChildren(...[
@@ -42,8 +46,8 @@
         counts && statTile("תגובות", sum(places, comments))
       ]),
       section("הכי נצפים", bars(top(places, views), views)),
-      section("הדירוג הכי גבוה", rated.map(({ p, r }) => ({ name: p.name, note: p.city,
-        value: r.avg.toFixed(1) + " ♥ (" + r.count + ")", label: "דירוג " + r.avg.toFixed(1) + " מתוך 5, מספר דירוגים: " + r.count }))),
+      section("הדירוג הכי גבוה", byRating(rated.filter(x => x.r.avg >= 4), -1)),
+      section("הדירוג הכי נמוך", byRating(rated.filter(x => x.r.avg < 4), 1)),
       counts && section("הכי הרבה תגובות", bars(top(places, comments), comments)),
       section("עודכנו לאחרונה", top(places, updatedTime).map(p => ({ name: p.name, note: p.city,
         value: formatDate(updatedTime(p)) })))
