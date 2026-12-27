@@ -358,6 +358,9 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .hearts { color: var(--heart); letter-spacing: .12em; }
 .hearts { margin: 0; font-size: 1.05rem; }
 .raters { margin-inline-start: 4px; letter-spacing: normal; font-size: .95rem; color: var(--muted); white-space: nowrap; }
+button.raters { padding: 10px 4px; margin-block: -10px; font-family: inherit; line-height: inherit; background: none; border: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+button.raters:hover { color: var(--title); text-decoration-color: currentColor; }
 .hearts.is-empty { font-size: .95rem; letter-spacing: normal; color: var(--muted); }
 .place-score { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; }
 .clean-badge { margin: 0; font-size: .95rem; color: var(--muted); }
@@ -375,6 +378,24 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .place-address, .place-dates { display: flex; align-items: flex-start; gap: 10px; }
 .place-line { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 .comment p:not(.comment-meta) { color: var(--comment); }
+
+/* ---------- the ratings window ---------- */
+.ratings-place { margin: 0; color: var(--text); }
+.ratings-summary { margin: 2px 0 0; font-size: .95rem; color: var(--muted); }
+.rate-hist, .rate-list { margin: 0; padding: 0; list-style: none; }
+.rate-hist { margin: 16px 0; }
+.rate-hist li { display: flex; align-items: center; gap: 10px; min-height: 28px; font-variant-numeric: tabular-nums; }
+.hist-label { flex: none; width: 2.2em; white-space: nowrap; }
+.hist-track { flex: 1; height: 12px; border-radius: 4px; background: var(--primary-soft); }
+.hist-bar { display: block; height: 100%; border-radius: 4px 0 0 4px; background: var(--primary); } /* grows from the right */
+.hist-count { flex: none; min-width: 1.6em; color: var(--muted); text-align: end; }
+.rate-list { border-top: 1px solid var(--line); }
+#ratings-body .hint { margin-bottom: 12px; }
+.rate-list li { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.rate-list li:last-child { border-bottom: 0; }
+.rate-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+.rate-date { font-size: .88rem; color: var(--muted); }
+.rate-text { margin: 4px 0 0; color: var(--comment); white-space: pre-line; overflow-wrap: anywhere; }
 
 /* ---------- photos in place details ---------- */
 .photos { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 14px; padding-bottom: 4px; }

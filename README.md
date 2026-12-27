@@ -17,7 +17,7 @@ Plain HTML/CSS/JavaScript – no build step.
 | `js/photos.js` | Choosing, shrinking and uploading photos (used by both forms) |
 | `stats.html`, `js/stats.js` | Public statistics page (only what the map already shows), linked from the about page |
 | `js/report.js` | "Rate / something changed" form for existing places |
-| `supabase/*.sql` | Database setup; run in order: `setup.sql`, then `002` to `010` (`006` explains the two private settings: admin email and Resend key) |
+| `supabase/*.sql` | Database setup; run in order: `setup.sql`, then `002` to `011` (`006` explains the two private settings: admin email and Resend key) |
 | `admin.html`, `js/admin.js`, `js/admin-stats.js`, `css/admin.css` | Admin page: log in by email link, then edit, publish or delete submissions, and see visitor statistics |
 | `data/places.json` | Saved copy of approved places (fallback) |
 | `assets/` | Logo, icons, social-sharing image |

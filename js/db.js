@@ -190,6 +190,22 @@
       "&order=created_at.desc&limit=10&place_id=eq." + encodeURIComponent(id));
   }
 
+  /**
+   * Every rating of a place, newest first: [{ created_at, rating, comment }]; comment only if approved.
+   * Until 011_place_ratings.sql has been run, only the ratings that came with an approved comment.
+   */
+  async function loadRatings(id) {
+    const res = await fetchWithTimeout(base() + "/rest/v1/rpc/place_ratings", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ p_id: id })
+    }, 8000);
+    if (res.ok) return res.json();
+    if (res.status !== 404) throw new Error("Ratings HTTP " + res.status);
+    return getRows("place_reports?select=created_at,rating,comment&comment_status=eq.approved&rating=not.is.null" +
+      "&order=created_at.desc&place_id=eq." + encodeURIComponent(id));
+  }
+
   /** All approved comments: Map of place id -> their texts. */
   async function loadAllComments() {
     const texts = new Map(), page = 1000; // the API returns at most 1000 rows at a time
@@ -206,5 +222,5 @@
     early.catch(() => {}); // whoever calls loadPlaces() handles it
   }
 
-  window.MDB = { loadPlaces, loadPlace, loadComments, loadAllComments, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, countVisit, reportPlace, addPlacePhotos };
+  window.MDB = { loadPlaces, loadPlace, loadComments, loadRatings, loadAllComments, hasSupabase, uploadPhoto, photoUrl, submitPlace, markVisited, addView, countVisit, reportPlace, addPlacePhotos };
 })();

@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-  <link rel="stylesheet" href="css/style.css?v=d393bd3e">
+  <link rel="stylesheet" href="css/style.css?v=2c5ebbb3">
 </head>
 <body>
   <a class="skip-link" href="#list-panel">דילוג לרשימת חדרי ההנקה</a>
@@ -158,6 +158,16 @@
         <a id="btn-waze" class="btn btn-primary" target="_blank" rel="noopener noreferrer">ניווט ב-Waze</a>
         <a id="btn-gmaps" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">פתיחה ב-Google Maps</a>
       </div>
+    </div>
+  </dialog>
+
+  <dialog id="ratings-dialog" class="sheet" aria-labelledby="ratings-title">
+    <div class="sheet-inner">
+      <button type="button" class="icon-btn sheet-close" data-close aria-label="סגירה">✕</button>
+      <h2 id="ratings-title" class="place-title">דירוגים</h2>
+      <p id="ratings-place" class="ratings-place"></p>
+      <p id="ratings-summary" class="ratings-summary"></p>
+      <div id="ratings-body"></div>
     </div>
   </dialog>
 
@@ -323,13 +333,14 @@
 
   <!-- first: asks for the places while the rest is still loading -->
   <script src="js/config.js?v=b4b6d0a8"></script>
-  <script data-early src="js/db.js?v=30a463fc"></script>
+  <script data-early src="js/db.js?v=2dd5e5b5"></script>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="js/util.js?v=812b3797"></script>
   <script src="js/photos.js?v=09d81a2b"></script>
+  <script src="js/ratings.js?v=1e2b633f"></script>
   <script src="js/report.js?v=d0e51a2e"></script>
-  <script src="js/app.js?v=d71ddb14"></script>
+  <script src="js/app.js?v=5535e62c"></script>
   <script src="js/addplace.js?v=c9fab005"></script>
 </body>
 </html>
