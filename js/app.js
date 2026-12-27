@@ -429,9 +429,7 @@
     const rate = ratingOf(p);
     const rEl = $("place-rating");
     rEl.classList.toggle("is-empty", !rate.hearts);
-    rEl.replaceChildren(...(rate.hearts ? [
-      el("span", { text: rate.hearts, attrs: { role: "img", "aria-label": "דירוג " + rate.avg + " מתוך 5" } }), raters(p, rate)
-    ] : ["עדיין אין דירוגים"]));
+    rEl.replaceChildren(...(rate.hearts ? [ratingButton(p, rate)] : ["עדיין אין דירוגים"]));
     const cEl = $("place-clean");
     cEl.className = "clean-badge " + cleanClass(p);
     cEl.textContent = "ניקיון: " + (CLEAN[p.cleanliness] || UNKNOWN);
@@ -447,10 +445,11 @@
     dlg.querySelector(".sheet-close").focus();
   }
 
-  /** How many women rated: "דירוג 1" or "3 דירוגים". Pressing it opens all the ratings. */
-  function raters(p, rate) {
-    const b = el("button", { class: "raters", text: countText(rate.count, "דירוג 1", "דירוגים"),
-      attrs: { type: "button", "aria-haspopup": "dialog" } });
+  /** The hearts and how many women rated ("דירוג 1" or "3 דירוגים"). Pressing them opens all the ratings. */
+  function ratingButton(p, rate) {
+    const count = countText(rate.count, "דירוג 1", "דירוגים");
+    const b = el("button", { class: "rating-btn", attrs: { type: "button", "aria-haspopup": "dialog",
+      "aria-label": "דירוג " + rate.avg + " מתוך 5, " + count } }, [rate.hearts, el("span", { class: "raters", text: count })]);
     b.addEventListener("click", () => window.MRatings.open(p, canReport(p)));
     return b;
   }
