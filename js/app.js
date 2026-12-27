@@ -138,12 +138,27 @@
     window.MDB.countVisit(first, isNew, matchMedia("(pointer: coarse)").matches).catch(e => console.warn(e));
   }
 
+  // index.html#place=<id> (the lists in stats.html) opens the card of that place.
+  // Closing it goes back to the statistics page if she came from there.
+  let linkedId = (/^#place=([\w-]+)$/.exec(location.hash) || [])[1] || "";
+  function openLinked() {
+    const p = linkedId && !$("report-dialog").open && state.places.find(x => String(x.id) === linkedId);
+    if (p) openPlace(p, null);
+  }
+  function closeLinked() {
+    if (!linkedId) return;
+    linkedId = "";
+    history.replaceState(null, "", location.pathname + location.search); // so a reload doesn't open it again
+    if (document.referrer.split(/[?#]/)[0] === new URL("stats.html", location.href).href && history.length > 1) history.back();
+  }
+
   async function init() {
     countVisit(); // before anything is saved in this browser, to know if she is new
     const cache = readCache();
     if (cache) {
       state.live = true; // these came from the database; corrected below if it can't be reached now
       setPlaces(cache.places);
+      openLinked();
       loadAllComments();
     }
     let res = null;
@@ -155,7 +170,7 @@
     if (res && res.source === "live") {
       state.live = true;
       writeCache(res.places);
-      if (!cache || JSON.stringify(cache.places) !== JSON.stringify(res.places)) setPlaces(res.places);
+      if (!cache || JSON.stringify(cache.places) !== JSON.stringify(res.places)) { setPlaces(res.places); openLinked(); }
       loadAllComments();
       return;
     }
@@ -166,6 +181,7 @@
     } else if (res) {
       state.isSample = res.isSample;
       setPlaces(res.places);
+      openLinked();
       showNotice([
         res.isSample ? "⚠️ שימו לב: כל חדרי ההנקה כאן בדויים – נתוני דוגמה לבדיקת האתר בלבד." : "",
         res.source === "fallback" ? oldListNotice(res.exportedAt) : ""
@@ -580,6 +596,7 @@
     if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
   });
   dialog.addEventListener("close", () => {
+    closeLinked();
     if (lastOpener && document.contains(lastOpener) && lastOpener.focus) lastOpener.focus();
   });
 

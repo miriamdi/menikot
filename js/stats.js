@@ -49,6 +49,9 @@
     return lineChart("צמיחה", points, "מספר חדרי ההנקה במפה");
   }
 
+  /** A place in a list: pressing it opens its card on the map page (openLinked in app.js). */
+  const row = p => ({ name: p.name, note: p.city, href: "index.html#place=" + encodeURIComponent(p.id) });
+
   /** Make a section a card: an icon by the title, and rose or olive ("green") for its bars. */
   function card(node, icon, tone) {
     if (!node) return null;
@@ -85,9 +88,9 @@
     // from 4 up is "high" (like the filter on the map), the rest is "low", so no place is in both lists
     const byRating = (list, sign) => list
       .sort((a, b) => sign * (a.r.avg - b.r.avg) || b.r.count - a.r.count || a.p.name.localeCompare(b.p.name, "he")).slice(0, TOP)
-      .map(({ p, r }) => ({ name: p.name, note: p.city, value: [r.avg.toFixed(1) + " ", el("span", { class: "card-heart", text: "♥" }), " (" + r.count + ")"],
+      .map(({ p, r }) => ({ ...row(p), value: [r.avg.toFixed(1) + " ", el("span", { class: "card-heart", text: "♥" }), " (" + r.count + ")"],
         label: "דירוג " + r.avg.toFixed(1) + " מתוך 5, מספר דירוגים: " + r.count }));
-    const bars = (list, value) => list.map(p => ({ name: p.name, note: p.city, value: value(p), part: value(p) / value(list[0]) }));
+    const bars = (list, value) => list.map(p => ({ ...row(p), value: value(p), part: value(p) / value(list[0]) }));
 
     $("stats").replaceChildren(...[
       el("div", { class: "stat-tiles" }, [
@@ -101,8 +104,7 @@
       card(section("הכי נצפים", bars(top(places, views), views)), "eye", "rose"),
       card(section("הדירוג הכי גבוה", byRating(rated.filter(x => x.r.avg >= 4), -1)), "heart-full", "rose"),
       texts && card(section("הכי הרבה תגובות", bars(top(places, comments), comments)), "comment", "rose"),
-      card(section("עודכנו לאחרונה", top(places, updatedTime).map(p => ({ name: p.name, note: p.city,
-        value: formatDate(updatedTime(p)) }))), "clock", "rose"),
+      card(section("עודכנו לאחרונה", top(places, updatedTime).map(p => ({ ...row(p), value: formatDate(updatedTime(p)) }))), "clock", "rose"),
       card(section("הדירוג הכי נמוך", byRating(rated.filter(x => x.r.avg < 4), 1)), "heart", "rose")
     ].filter(Boolean));
     $("stats-msg").textContent = res.source === "live" ? ""

@@ -113,7 +113,7 @@
   function rankList(rows, plain) {
     return el(plain ? "ul" : "ol", { class: "rank" }, rows.map(r => el("li", {}, [
       el("div", { class: "rank-line" }, [
-        el("span", { class: "rank-name" }, [r.name, r.note ? el("span", { class: "rank-note", text: " · " + r.note }) : null]),
+        el("span", { class: "rank-name" }, [r.href ? el("a", { class: "rank-link", text: r.name, attrs: { href: r.href } }) : r.name, r.note ? el("span", { class: "rank-note", text: " · " + r.note }) : null]),
         el("span", { class: "rank-value", attrs: r.label ? { role: "img", "aria-label": r.label } : {} },
           [].concat(r.value).map(v => (typeof v === "number" ? String(v) : v)))
       ]),

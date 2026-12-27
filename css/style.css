@@ -525,6 +525,10 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .rank li:last-child { border-bottom: 0; }
 .rank-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .rank-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rank li { position: relative; }
+.rank-link { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
+.rank-link::after { content: ""; position: absolute; inset: 0; } /* the whole row can be pressed */
+.rank-link:hover { text-decoration-color: currentColor; }
 .rank-note { color: var(--muted); font-size: .88rem; }
 .rank-value { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
 .rank-bar { height: 6px; min-width: 2px; margin-top: 5px; border-radius: 0 4px 4px 0; background: var(--primary); }
