@@ -255,6 +255,7 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .sheet::backdrop { background: rgba(55, 50, 40, .42); }
 .sheet-inner { position: relative; padding: 60px 24px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; max-height: 88dvh; }
 .sheet-close { position: absolute; top: 14px; inset-inline-start: 12px; color: var(--title); }
+.sheet-close-end { display: flex; margin: 14px auto 0; color: var(--title); } /* the same ✕ after a long page */
 .place-title { margin: 0 0 8px; font-family: var(--title-font); font-weight: 400; font-size: 2.4rem; line-height: 1.1; color: var(--title); }
 .unknown { color: var(--muted); }
 .amenities-title { margin: 18px 0 10px; font-family: var(--title-font); font-weight: 400; font-size: 1.7rem; line-height: 1.2; color: var(--title); }
