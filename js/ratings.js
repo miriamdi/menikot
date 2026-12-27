@@ -24,7 +24,7 @@
 
   function draw(p, rows) {
     const rate = ratingOf(p);
-    $("ratings-summary").textContent = "ממוצע " + rate.avg.toFixed(1) + " מתוך 5 · " + countText(rate.count, "דירוג אחד", "דירוגים");
+    $("ratings-summary").textContent = rate.avg.toFixed(1) + " · " + countText(rate.count, "דירוג 1", "דירוגים");
     $("ratings-body").replaceChildren(
       histogram(rows),
       rows.length < rate.count
