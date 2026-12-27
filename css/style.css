@@ -558,6 +558,11 @@ button.card-rate[aria-expanded="true"]::before { width: 18px; height: 18px; back
 .ico-growth { --icon-img: var(--i-growth); }
 .about .stat-tile { align-items: center; border: 0; background: var(--blush); text-align: center; }
 .about .stat-tile:nth-child(even) { background: var(--beige); }
+@media (max-width: 599px) { /* two by two, coloured like a chessboard */
+  .about .stat-tiles { grid-template-columns: 1fr 1fr; }
+  .about .stat-tile:nth-child(3) { background: var(--beige); }
+  .about .stat-tile:nth-child(4) { background: var(--blush); }
+}
 .about .stat-tile strong { font-family: var(--title-font); font-weight: 400; font-size: 2.1rem; line-height: 1.1; }
 .about .stat-tile span { color: var(--text); }
 .line-plot { position: relative; height: 130px; margin: 28px 20px 0; border-bottom: 1px solid var(--line); }
